@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -23,6 +24,18 @@ class DatabaseHelper {
   // Future disimpan agar beberapa state yang memuat data bersamaan
   // tidak membuka database dua kali.
   Future<Database>? _database;
+
+  // Penyimpanan in-memory sementara saat berjalan di Web (sqflite tidak mendukung web).
+  final List<NoteModel> _webNotes = [];
+  final List<ScheduleModel> _webSchedules = [];
+  final List<TaskModel> _webTasks = [];
+  final List<FlashcardCollection> _webCollections = [];
+  final List<Flashcard> _webFlashcards = [];
+  int _webNextNoteId = 1;
+  int _webNextScheduleId = 1;
+  int _webNextTaskId = 1;
+  int _webNextCollectionId = 1;
+  int _webNextFlashcardId = 1;
 
   Future<Database> get database => _database ??= _initDatabase();
 
@@ -224,6 +237,12 @@ class DatabaseHelper {
   // ==================== CRUD NOTES ====================
 
   Future<int> insertNote(NoteModel note) async {
+    if (kIsWeb) {
+      final id = note.id ?? _webNextNoteId++;
+      _webNotes.removeWhere((n) => n.id == id);
+      _webNotes.add(note.copyWith(id: id));
+      return id;
+    }
     final db = await database;
     return db.insert(
       tableNotes,
@@ -233,6 +252,16 @@ class DatabaseHelper {
   }
 
   Future<List<NoteModel>> getNotes({String? course}) async {
+    if (kIsWeb) {
+      final filtered = (course != null && course != 'Semua')
+          ? _webNotes.where((n) => n.course == course).toList()
+          : List<NoteModel>.from(_webNotes);
+      filtered.sort((a, b) {
+        if (a.isImportant != b.isImportant) return a.isImportant ? -1 : 1;
+        return (b.id ?? 0).compareTo(a.id ?? 0);
+      });
+      return filtered;
+    }
     final db = await database;
     final List<Map<String, dynamic>> maps;
     if (course != null && course != 'Semua') {
@@ -252,6 +281,12 @@ class DatabaseHelper {
   }
 
   Future<int> updateNote(NoteModel note) async {
+    if (kIsWeb) {
+      final idx = _webNotes.indexWhere((n) => n.id == note.id);
+      if (idx == -1) return 0;
+      _webNotes[idx] = note;
+      return 1;
+    }
     final db = await database;
     return db.update(
       tableNotes,
@@ -262,6 +297,11 @@ class DatabaseHelper {
   }
 
   Future<int> deleteNote(int id) async {
+    if (kIsWeb) {
+      final before = _webNotes.length;
+      _webNotes.removeWhere((n) => n.id == id);
+      return before - _webNotes.length;
+    }
     final db = await database;
     return db.delete(
       tableNotes,
@@ -273,6 +313,12 @@ class DatabaseHelper {
   // ==================== CRUD SCHEDULES ====================
 
   Future<int> insertSchedule(ScheduleModel schedule) async {
+    if (kIsWeb) {
+      final id = schedule.id ?? _webNextScheduleId++;
+      _webSchedules.removeWhere((s) => s.id == id);
+      _webSchedules.add(schedule.copyWith(id: id));
+      return id;
+    }
     final db = await database;
     return db.insert(
       tableSchedules,
@@ -282,6 +328,12 @@ class DatabaseHelper {
   }
 
   Future<List<ScheduleModel>> getSchedules({String? day}) async {
+    if (kIsWeb) {
+      final filtered = (day != null && day.isNotEmpty)
+          ? _webSchedules.where((s) => s.day == day).toList()
+          : List<ScheduleModel>.from(_webSchedules);
+      return filtered;
+    }
     final db = await database;
     final List<Map<String, dynamic>> maps;
     if (day != null && day.isNotEmpty) {
@@ -301,6 +353,12 @@ class DatabaseHelper {
   }
 
   Future<int> updateSchedule(ScheduleModel schedule) async {
+    if (kIsWeb) {
+      final idx = _webSchedules.indexWhere((s) => s.id == schedule.id);
+      if (idx == -1) return 0;
+      _webSchedules[idx] = schedule;
+      return 1;
+    }
     final db = await database;
     return db.update(
       tableSchedules,
@@ -311,6 +369,11 @@ class DatabaseHelper {
   }
 
   Future<int> deleteSchedule(int id) async {
+    if (kIsWeb) {
+      final before = _webSchedules.length;
+      _webSchedules.removeWhere((s) => s.id == id);
+      return before - _webSchedules.length;
+    }
     final db = await database;
     return db.delete(
       tableSchedules,
@@ -322,6 +385,12 @@ class DatabaseHelper {
   // ==================== CRUD TASKS ====================
 
   Future<int> insertTask(TaskModel task) async {
+    if (kIsWeb) {
+      final id = task.id ?? _webNextTaskId++;
+      _webTasks.removeWhere((t) => t.id == id);
+      _webTasks.add(task.copyWith(id: id));
+      return id;
+    }
     final db = await database;
     return db.insert(
       tableTasks,
@@ -331,6 +400,18 @@ class DatabaseHelper {
   }
 
   Future<void> upsertTasksFromApi(List<TaskModel> tasks) async {
+    if (kIsWeb) {
+      final existingById = {
+        for (final t in _webTasks) if (t.id != null) t.id!: t,
+      };
+      for (final task in tasks) {
+        final local = task.id != null ? existingById[task.id!] : null;
+        final merged =
+            local != null ? task.copyWith(isDone: local.isDone) : task;
+        await insertTask(merged);
+      }
+      return;
+    }
     final db = await database;
     final existing = await getTasks();
     final existingById = {for (final t in existing) if (t.id != null) t.id!: t};
@@ -353,6 +434,14 @@ class DatabaseHelper {
   }
 
   Future<List<TaskModel>> getTasks() async {
+    if (kIsWeb) {
+      final list = List<TaskModel>.from(_webTasks);
+      list.sort((a, b) {
+        if (a.isDone != b.isDone) return a.isDone ? 1 : -1;
+        return a.dueDate.compareTo(b.dueDate);
+      });
+      return list;
+    }
     final db = await database;
     final maps = await db.query(
       tableTasks,
@@ -362,6 +451,12 @@ class DatabaseHelper {
   }
 
   Future<int> updateTask(TaskModel task) async {
+    if (kIsWeb) {
+      final idx = _webTasks.indexWhere((t) => t.id == task.id);
+      if (idx == -1) return 0;
+      _webTasks[idx] = task;
+      return 1;
+    }
     final db = await database;
     return db.update(
       tableTasks,
@@ -372,6 +467,11 @@ class DatabaseHelper {
   }
 
   Future<int> deleteTask(int id) async {
+    if (kIsWeb) {
+      final before = _webTasks.length;
+      _webTasks.removeWhere((t) => t.id == id);
+      return before - _webTasks.length;
+    }
     final db = await database;
     return db.delete(
       tableTasks,
@@ -383,17 +483,33 @@ class DatabaseHelper {
   // ==================== CRUD FLASHCARDS ====================
 
   Future<List<FlashcardCollection>> getCollections() async {
+    if (kIsWeb) {
+      final list = List<FlashcardCollection>.from(_webCollections);
+      list.sort((a, b) => (b.id ?? 0).compareTo(a.id ?? 0));
+      return list;
+    }
     final db = await database;
     final maps = await db.query(tableCollections, orderBy: 'id DESC');
     return maps.map(FlashcardCollection.fromMap).toList();
   }
 
   Future<int> insertCollection(FlashcardCollection collection) async {
+    if (kIsWeb) {
+      final id = collection.id ?? _webNextCollectionId++;
+      _webCollections.add(collection.copyWith(id: id));
+      return id;
+    }
     final db = await database;
     return db.insert(tableCollections, collection.toMap());
   }
 
   Future<int> updateCollection(FlashcardCollection collection) async {
+    if (kIsWeb) {
+      final idx = _webCollections.indexWhere((c) => c.id == collection.id);
+      if (idx == -1) return 0;
+      _webCollections[idx] = collection;
+      return 1;
+    }
     final db = await database;
     return db.update(
       tableCollections,
@@ -405,6 +521,11 @@ class DatabaseHelper {
 
   /// Menghapus koleksi beserta seluruh kartunya dalam satu transaksi.
   Future<void> deleteCollection(int id) async {
+    if (kIsWeb) {
+      _webFlashcards.removeWhere((f) => f.collectionId == id);
+      _webCollections.removeWhere((c) => c.id == id);
+      return;
+    }
     final db = await database;
     await db.transaction((txn) async {
       await txn.delete(
@@ -417,17 +538,31 @@ class DatabaseHelper {
   }
 
   Future<List<Flashcard>> getFlashcards() async {
+    if (kIsWeb) {
+      return List<Flashcard>.from(_webFlashcards);
+    }
     final db = await database;
     final maps = await db.query(tableFlashcards, orderBy: 'id ASC');
     return maps.map(Flashcard.fromMap).toList();
   }
 
   Future<int> insertFlashcard(Flashcard card) async {
+    if (kIsWeb) {
+      final id = card.id ?? _webNextFlashcardId++;
+      _webFlashcards.add(card.copyWith(id: id));
+      return id;
+    }
     final db = await database;
     return db.insert(tableFlashcards, card.toMap());
   }
 
   Future<int> updateFlashcard(Flashcard card) async {
+    if (kIsWeb) {
+      final idx = _webFlashcards.indexWhere((f) => f.id == card.id);
+      if (idx == -1) return 0;
+      _webFlashcards[idx] = card;
+      return 1;
+    }
     final db = await database;
     return db.update(
       tableFlashcards,
@@ -438,11 +573,24 @@ class DatabaseHelper {
   }
 
   Future<int> deleteFlashcard(int id) async {
+    if (kIsWeb) {
+      final before = _webFlashcards.length;
+      _webFlashcards.removeWhere((f) => f.id == id);
+      return before - _webFlashcards.length;
+    }
     final db = await database;
     return db.delete(tableFlashcards, where: 'id = ?', whereArgs: [id]);
   }
 
   Future<void> resetMastery(int collectionId) async {
+    if (kIsWeb) {
+      for (var i = 0; i < _webFlashcards.length; i++) {
+        if (_webFlashcards[i].collectionId == collectionId) {
+          _webFlashcards[i] = _webFlashcards[i].copyWith(isMastered: false);
+        }
+      }
+      return;
+    }
     final db = await database;
     await db.update(
       tableFlashcards,
@@ -455,11 +603,23 @@ class DatabaseHelper {
   // ==================== CACHE MANAGEMENT ====================
 
   Future<void> clearTasksCache() async {
+    if (kIsWeb) {
+      _webTasks.clear();
+      return;
+    }
     final db = await database;
     await db.delete(tableTasks);
   }
 
   Future<void> resetAllData() async {
+    if (kIsWeb) {
+      _webTasks.clear();
+      _webNotes.clear();
+      _webSchedules.clear();
+      _webFlashcards.clear();
+      _webCollections.clear();
+      return;
+    }
     final db = await database;
     await db.delete(tableTasks);
     await db.delete(tableNotes);

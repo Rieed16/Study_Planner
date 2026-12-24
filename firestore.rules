@@ -1,0 +1,40 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email'])
+        && data.uid is string
+        && data.email is string
+        && (!data.keys().hasAny(['displayName']) || data.displayName is string)
+        && (!data.keys().hasAny(['fcmToken']) || data.fcmToken is string);
+    }
+
+    function isValidNote(data) {
+      return data.keys().hasAll(['title', 'content', 'course', 'isImportant'])
+        && data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 200
+        && data.content is string
+        && data.course is string
+        && data.course.size() > 0
+        && data.isImportant is bool;
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidUserProfile(request.resource.data);
+      allow delete: if isOwner(uid);
+
+      match /notes/{noteId} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidNote(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+    }
+  }
+}

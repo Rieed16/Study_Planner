@@ -5,6 +5,7 @@ import '../models/note_model.dart';
 import '../state/study_state.dart';
 import '../state/theme_state.dart';
 import '../theme/app_colors.dart';
+import '../widgets/app_drawer.dart';
 import 'note_detail_page.dart';
 
 /// Halaman daftar catatan kuliah dengan filter per mata kuliah.
@@ -13,7 +14,9 @@ class NotesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = StudyPalette.of(context);
     return Scaffold(
+      drawer: const AppDrawer(),
       appBar: AppBar(
         title: const Text('Catatan Kuliah'),
       ),
@@ -33,7 +36,7 @@ class NotesPage extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   itemCount: courses.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
                   itemBuilder: (context, index) {
                     final course = courses[index];
                     final isSelected = studyState.selectedCourse == course;
@@ -42,14 +45,14 @@ class NotesPage extends StatelessWidget {
                         course,
                         style: TextStyle(
                           color: isSelected
-                              ? AppColors.textDark
+                              ? palette.cardText
                               : Theme.of(context).textTheme.bodyLarge?.color,
                           fontWeight:
                               isSelected ? FontWeight.w700 : FontWeight.w500,
                         ),
                       ),
                       selected: isSelected,
-                      selectedColor: AppColors.pastelPink,
+                      selectedColor: palette.chipSelected,
                       onSelected: (_) {
                         context.read<StudyState>().setCourseFilter(course);
                         context.read<ThemeState>().setLastCourse(course);
@@ -75,7 +78,7 @@ class NotesPage extends StatelessWidget {
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
                         itemCount: notes.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (context, index) {
                           final note = notes[index];
                           return _NoteCard(note: note);
@@ -207,6 +210,7 @@ class _NoteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = StudyPalette.of(context);
     return InkWell(
       borderRadius: BorderRadius.circular(16),
       onTap: () {
@@ -219,8 +223,9 @@ class _NoteCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.pastelPink,
+          gradient: palette.noteGradient,
           borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: palette.cardBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,15 +237,15 @@ class _NoteCard extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: AppColors.lightSurface.withValues(alpha: 0.75),
+                      color: palette.chipSurface.withValues(alpha: 0.8),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       note.course,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textDark,
+                      style: TextStyle(
+                        color: palette.cardText,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -253,22 +258,22 @@ class _NoteCard extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: AppColors.pastelCoral,
+                      color: palette.urgentCard,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           Icons.star_rounded,
                           size: 14,
-                          color: AppColors.textDark,
+                          color: palette.warning,
                         ),
-                        SizedBox(width: 4),
+                        const SizedBox(width: 4),
                         Text(
                           'Penting',
                           style: TextStyle(
-                            color: AppColors.textDark,
+                            color: palette.cardText,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                           ),
@@ -282,8 +287,8 @@ class _NoteCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               note.title,
-              style: const TextStyle(
-                color: AppColors.textDark,
+              style: TextStyle(
+                color: palette.cardText,
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),
@@ -293,8 +298,8 @@ class _NoteCard extends StatelessWidget {
               note.content,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textMuted,
+              style: TextStyle(
+                color: palette.cardMutedText,
                 fontSize: 13,
                 height: 1.4,
               ),

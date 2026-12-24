@@ -40,6 +40,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = StudyPalette.of(context);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Detail Catatan'),
@@ -53,6 +54,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
               _currentNote.isImportant
                   ? Icons.star_rounded
                   : Icons.star_outline_rounded,
+              color: _currentNote.isImportant ? palette.warning : null,
             ),
           ),
           IconButton(
@@ -68,8 +70,9 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppColors.pastelPink,
+              gradient: palette.noteGradient,
               borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: palette.cardBorder),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,13 +87,13 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.lightSurface.withValues(alpha: 0.85),
+                        color: palette.chipSurface.withValues(alpha: 0.85),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         _currentNote.course,
-                        style: const TextStyle(
-                          color: AppColors.textDark,
+                        style: TextStyle(
+                          color: palette.cardText,
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
                         ),
@@ -103,13 +106,13 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.pastelCoral,
+                          color: palette.urgentCard,
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Catatan Penting',
                           style: TextStyle(
-                            color: AppColors.textDark,
+                            color: palette.cardText,
                             fontWeight: FontWeight.w700,
                             fontSize: 13,
                           ),
@@ -120,8 +123,8 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                 const SizedBox(height: 16),
                 Text(
                   _currentNote.title,
-                  style: const TextStyle(
-                    color: AppColors.textDark,
+                  style: TextStyle(
+                    color: palette.cardText,
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                   ),
@@ -129,8 +132,8 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                 const SizedBox(height: 14),
                 Text(
                   _currentNote.content,
-                  style: const TextStyle(
-                    color: AppColors.textDark,
+                  style: TextStyle(
+                    color: palette.cardText,
                     fontSize: 15,
                     height: 1.6,
                   ),

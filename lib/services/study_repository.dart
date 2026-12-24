@@ -18,7 +18,6 @@ class TaskFetchResult {
 }
 
 /// Repository pola offline-first: menggabungkan REST API dan SQLite.
-/// Siap diperluas dengan sinkronisasi Firebase Firestore & FCM pada Minggu 2.
 class StudyRepository {
   StudyRepository({
     ApiService? apiService,

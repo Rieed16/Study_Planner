@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 import '../models/task_model.dart';
 import '../state/study_state.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_gradients.dart';
+import '../widgets/app_drawer.dart';
 import '../widgets/task_calendar.dart';
 import 'create_task_page.dart';
 
@@ -17,9 +17,11 @@ class TasksPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = StudyPalette.of(context);
     final studyState = context.watch<StudyState>();
 
     return Scaffold(
+      drawer: const AppDrawer(),
       appBar: AppBar(
         title: const Text('Daftar Tugas'),
         actions: [
@@ -36,20 +38,20 @@ class TasksPage extends StatelessWidget {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              color: AppColors.pastelYellow,
-              child: const Row(
+              color: palette.taskCard,
+              child: Row(
                 children: [
                   Icon(
                     Icons.cloud_off_rounded,
-                    color: AppColors.textDark,
+                    color: palette.cardText,
                     size: 20,
                   ),
-                  SizedBox(width: 10),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'Mode Offline — Menampilkan data tersimpan dari SQLite.',
                       style: TextStyle(
-                        color: AppColors.textDark,
+                        color: palette.cardText,
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
                       ),
@@ -83,10 +85,10 @@ class TasksPage extends StatelessWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.error_outline_rounded,
                             size: 48,
-                            color: AppColors.error,
+                            color: palette.danger,
                           ),
                           const SizedBox(height: 12),
                           Text(
@@ -273,6 +275,7 @@ class _TaskTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = StudyPalette.of(context);
     final isUrgent = task.isApproachingDeadline;
 
     return Container(
@@ -280,9 +283,10 @@ class _TaskTile extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 10, 4, 10),
       decoration: BoxDecoration(
         gradient: task.isDone
-            ? AppGradients.cyan
-            : (isUrgent ? AppGradients.coral : AppGradients.yellow),
+            ? palette.doneGradient
+            : (isUrgent ? palette.urgentGradient : palette.taskGradient),
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: palette.cardBorder),
       ),
       child: Row(
         children: [
@@ -293,7 +297,7 @@ class _TaskTile extends StatelessWidget {
               task.isDone
                   ? Icons.verified_rounded
                   : Icons.radio_button_unchecked_rounded,
-              color: AppColors.textDark,
+              color: task.isDone ? palette.success : palette.cardText,
             ),
           ),
           Expanded(
@@ -303,7 +307,7 @@ class _TaskTile extends StatelessWidget {
                 Text(
                   task.title,
                   style: TextStyle(
-                    color: AppColors.textDark,
+                    color: palette.cardText,
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
                     decoration: task.isDone
@@ -315,8 +319,8 @@ class _TaskTile extends StatelessWidget {
                 Text(
                   DateFormat('d MMM yyyy, HH:mm', 'id_ID')
                       .format(task.deadline),
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
+                  style: TextStyle(
+                    color: palette.cardMutedText,
                     fontSize: 12,
                   ),
                 ),
@@ -328,23 +332,23 @@ class _TaskTile extends StatelessWidget {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.lightSurface.withValues(alpha: 0.8),
+                      color: palette.chipSurface.withValues(alpha: 0.85),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.hourglass_bottom_rounded,
                           size: 14,
-                          color: AppColors.textDark,
+                          color: isUrgent ? palette.danger : palette.cardText,
                         ),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
                             task.countdownLabel(DateTime.now()),
-                            style: const TextStyle(
-                              color: AppColors.textDark,
+                            style: TextStyle(
+                              color: palette.cardText,
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
@@ -360,9 +364,9 @@ class _TaskTile extends StatelessWidget {
           if (task.id != null)
             IconButton(
               tooltip: 'Hapus Tugas',
-              icon: const Icon(
+              icon: Icon(
                 Icons.delete_outline_rounded,
-                color: AppColors.textDark,
+                color: palette.cardText,
               ),
               onPressed: () =>
                   context.read<StudyState>().deleteTask(task.id!),

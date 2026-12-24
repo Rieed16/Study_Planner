@@ -3,7 +3,6 @@ import 'package:intl/intl.dart';
 
 import '../models/task_model.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_gradients.dart';
 
 /// Kalender bulanan (Senin sebagai hari pertama) dengan penanda tugas.
 class TaskCalendar extends StatelessWidget {
@@ -30,6 +29,7 @@ class TaskCalendar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final palette = StudyPalette.of(context);
     final leading = DateTime(month.year, month.month).weekday - 1;
     final days = DateUtils.getDaysInMonth(month.year, month.month);
     final rows = ((leading + days) / 7).ceil();
@@ -39,18 +39,18 @@ class TaskCalendar extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            decoration: const BoxDecoration(gradient: AppGradients.hero),
+            decoration: BoxDecoration(gradient: palette.heroGradient),
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             child: IconTheme(
-              data: const IconThemeData(color: AppColors.textDark),
+              data: IconThemeData(color: palette.cardText),
               child: Row(
                 children: [
                   IconButton(
                     tooltip: 'Bulan sebelumnya',
                     onPressed: () => _shift(-1),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.chevron_left_rounded,
-                      color: AppColors.textDark,
+                      color: palette.cardText,
                     ),
                   ),
                   Expanded(
@@ -62,8 +62,8 @@ class TaskCalendar extends StatelessWidget {
                       },
                       child: Text(
                         DateFormat('MMMM yyyy', 'id_ID').format(month),
-                        style: const TextStyle(
-                          color: AppColors.textDark,
+                        style: TextStyle(
+                          color: palette.cardText,
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
                         ),
@@ -73,9 +73,9 @@ class TaskCalendar extends StatelessWidget {
                   IconButton(
                     tooltip: 'Bulan berikutnya',
                     onPressed: () => _shift(1),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.chevron_right_rounded,
-                      color: AppColors.textDark,
+                      color: palette.cardText,
                     ),
                   ),
                 ],
@@ -141,16 +141,17 @@ class TaskCalendar extends StatelessWidget {
     final pending = dayTasks.where((t) => !t.isDone).toList();
     final isSelected = DateUtils.isSameDay(date, selectedDay);
     final isToday = DateUtils.isSameDay(date, DateTime.now());
+    final palette = StudyPalette.of(context);
     final onSurface = Theme.of(context).colorScheme.onSurface;
 
     // Merah: mendesak, oranye: masih aktif, hijau: semua selesai.
     final Color? marker = dayTasks.isEmpty
         ? null
         : pending.isEmpty
-            ? AppColors.success
+            ? palette.success
             : pending.any((t) => t.isApproachingDeadline)
-                ? AppColors.error
-                : AppColors.warning;
+                ? palette.danger
+                : palette.warning;
 
     return Semantics(
       button: true,
@@ -166,7 +167,7 @@ class TaskCalendar extends StatelessWidget {
           height: 46,
           margin: const EdgeInsets.all(1),
           decoration: BoxDecoration(
-            gradient: isSelected ? AppGradients.hero : null,
+            gradient: isSelected ? palette.heroGradient : null,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: isToday ? onSurface : Colors.transparent,
@@ -179,7 +180,7 @@ class TaskCalendar extends StatelessWidget {
               Text(
                 '$day',
                 style: TextStyle(
-                  color: isSelected ? AppColors.textDark : onSurface,
+                  color: isSelected ? palette.cardText : onSurface,
                   fontWeight:
                       isSelected || isToday ? FontWeight.w800 : FontWeight.w500,
                 ),

@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../models/flashcard_model.dart';
 import '../state/flashcard_state.dart';
 import '../theme/app_colors.dart';
-import 'flashcard_common.dart';
 
 Future<void> showCollectionForm(
   BuildContext context, {
@@ -114,7 +113,9 @@ class _CollectionFormState extends State<_CollectionForm> {
           Wrap(
             spacing: 12,
             children: [
-              for (var i = 0; i < flashcardColors.length; i++)
+              for (var i = 0;
+                  i < StudyPalette.of(context).collectionColors.length;
+                  i++)
                 Semantics(
                   button: true,
                   selected: i == _colorIndex,
@@ -126,19 +127,19 @@ class _CollectionFormState extends State<_CollectionForm> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: flashcardColors[i],
+                        color: StudyPalette.of(context).collectionColor(i),
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: i == _colorIndex
                               ? theme.colorScheme.onSurface
-                              : Colors.transparent,
-                          width: 2.5,
+                              : StudyPalette.of(context).cardBorder,
+                          width: i == _colorIndex ? 2.5 : 1,
                         ),
                       ),
                       child: i == _colorIndex
-                          ? const Icon(
+                          ? Icon(
                               Icons.check_rounded,
-                              color: AppColors.textDark,
+                              color: StudyPalette.of(context).cardText,
                             )
                           : null,
                     ),

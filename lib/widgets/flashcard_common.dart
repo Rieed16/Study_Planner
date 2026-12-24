@@ -19,16 +19,17 @@ class AnimatedProgressBar extends StatelessWidget {
   const AnimatedProgressBar({
     super.key,
     required this.value,
-    this.color = AppColors.textDark,
+    this.color,
     this.trackColor,
   });
 
   final double value;
-  final Color color;
+  final Color? color;
   final Color? trackColor;
 
   @override
   Widget build(BuildContext context) {
+    final resolvedColor = color ?? StudyPalette.of(context).cardText;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: value),
       duration: const Duration(milliseconds: 450),
@@ -38,8 +39,8 @@ class AnimatedProgressBar extends StatelessWidget {
         child: LinearProgressIndicator(
           value: animated,
           minHeight: 8,
-          color: color,
-          backgroundColor: trackColor ?? color.withValues(alpha: 0.14),
+          color: resolvedColor,
+          backgroundColor: trackColor ?? resolvedColor.withValues(alpha: 0.14),
         ),
       ),
     );
@@ -93,6 +94,7 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final palette = StudyPalette.of(context);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
@@ -101,11 +103,12 @@ class EmptyState extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(24),
-              decoration: const BoxDecoration(
-                color: AppColors.pastelYellow,
+              decoration: BoxDecoration(
+                color: palette.taskCard,
                 shape: BoxShape.circle,
+                border: Border.all(color: palette.cardBorder),
               ),
-              child: Icon(icon, size: 44, color: AppColors.textDark),
+              child: Icon(icon, size: 44, color: palette.cardText),
             ),
             const SizedBox(height: 16),
             Text(title, style: theme.textTheme.titleMedium),
@@ -139,7 +142,8 @@ Future<bool> confirmDelete(
         ),
         FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: AppColors.pastelCoral,
+            backgroundColor: StudyPalette.of(dialogContext).urgentCard,
+            foregroundColor: StudyPalette.of(dialogContext).danger,
           ),
           onPressed: () => Navigator.of(dialogContext).pop(true),
           child: const Text('Hapus'),

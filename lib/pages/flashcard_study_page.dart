@@ -80,6 +80,7 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
 
   Widget _buildSession() {
     final theme = Theme.of(context);
+    final palette = StudyPalette.of(context);
     return Padding(
       key: const ValueKey('session'),
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
@@ -124,16 +125,15 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
                     text: _deck[i].question,
                     hint: 'Ketuk untuk melihat jawaban',
                     color: widget.color,
-                    textColor: AppColors.textDark,
+                    textColor: palette.cardText,
+                    borderColor: palette.cardBorder,
                     isMastered: _deck[i].isMastered,
                   ),
                   back: _CardFace(
                     label: 'JAWABAN',
                     text: _deck[i].answer,
                     hint: 'Ketuk untuk kembali',
-                    color: theme.brightness == Brightness.dark
-                        ? AppColors.darkSurfaceElevated
-                        : AppColors.lightSurface,
+                    color: palette.elevatedSurface,
                     textColor: theme.colorScheme.onSurface,
                     borderColor: widget.color,
                     isMastered: _deck[i].isMastered,
@@ -175,7 +175,9 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
               Expanded(
                 child: FilledButton.icon(
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.pastelCoral,
+                    backgroundColor: palette.urgentCard,
+                    foregroundColor: palette.cardText,
+                    side: BorderSide(color: palette.cardBorder),
                   ),
                   onPressed: () => _mark(false),
                   icon: const Icon(Icons.replay_rounded),
@@ -186,7 +188,9 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
               Expanded(
                 child: FilledButton.icon(
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.pastelCyan,
+                    backgroundColor: palette.scheduleCard,
+                    foregroundColor: palette.cardText,
+                    side: BorderSide(color: palette.cardBorder),
                   ),
                   onPressed: () => _mark(true),
                   icon: const Icon(Icons.check_rounded),
@@ -202,6 +206,7 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
 
   Widget _buildSummary() {
     final theme = Theme.of(context);
+    final palette = StudyPalette.of(context);
     final remaining = _deck.where((c) => !c.isMastered).toList();
     final mastered = _deck.length - remaining.length;
     final ratio = mastered / _deck.length;
@@ -228,7 +233,7 @@ class _FlashcardStudyPageState extends State<FlashcardStudyPage> {
                         value: value,
                         strokeWidth: 14,
                         strokeCap: StrokeCap.round,
-                        color: AppColors.success,
+                        color: palette.success,
                         backgroundColor: widget.color.withValues(alpha: 0.35),
                       ),
                       Center(
@@ -343,9 +348,9 @@ class _CardFace extends StatelessWidget {
               ),
               const Spacer(),
               if (isMastered)
-                const Icon(
+                Icon(
                   Icons.verified_rounded,
-                  color: AppColors.success,
+                  color: StudyPalette.of(context).success,
                   semanticLabel: 'Sudah hafal',
                 ),
             ],

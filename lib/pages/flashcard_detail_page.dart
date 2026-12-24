@@ -18,6 +18,7 @@ class FlashcardDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = StudyPalette.of(context);
     final state = context.watch<FlashcardState>();
     final collection = state.collectionById(collectionId);
 
@@ -56,8 +57,9 @@ class FlashcardDetailPage extends StatelessWidget {
             margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: flashcardColor(collection.colorIndex),
+              color: palette.collectionColor(collection.colorIndex),
               borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: palette.cardBorder),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -65,14 +67,14 @@ class FlashcardDetailPage extends StatelessWidget {
                 if (collection.description.isNotEmpty) ...[
                   Text(
                     collection.description,
-                    style: const TextStyle(color: AppColors.textDark),
+                    style: TextStyle(color: palette.cardText),
                   ),
                   const SizedBox(height: 10),
                 ],
                 Text(
                   '$mastered dari ${cards.length} kartu hafal',
-                  style: const TextStyle(
-                    color: AppColors.textDark,
+                  style: TextStyle(
+                    color: palette.cardText,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -82,10 +84,6 @@ class FlashcardDetailPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.textDark,
-                    foregroundColor: Colors.white,
-                  ),
                   onPressed: cards.isEmpty
                       ? null
                       : () => Navigator.of(context).push(
@@ -93,7 +91,8 @@ class FlashcardDetailPage extends StatelessWidget {
                               builder: (_) => FlashcardStudyPage(
                                 title: collection.name,
                                 cards: cards,
-                                color: flashcardColor(collection.colorIndex),
+                                color: palette
+                                    .collectionColor(collection.colorIndex),
                               ),
                             ),
                           ),
@@ -165,6 +164,7 @@ class _CardTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final palette = StudyPalette.of(context);
     return Card(
       child: ListTile(
         contentPadding: const EdgeInsets.fromLTRB(8, 6, 4, 6),
@@ -182,7 +182,7 @@ class _CardTile extends StatelessWidget {
             card.isMastered
                 ? Icons.verified_rounded
                 : Icons.radio_button_unchecked_rounded,
-            color: card.isMastered ? AppColors.success : null,
+            color: card.isMastered ? palette.success : null,
           ),
         ),
         title: Text(

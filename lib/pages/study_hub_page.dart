@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../state/flashcard_state.dart';
 import '../theme/app_colors.dart';
+import '../widgets/app_drawer.dart';
 import '../widgets/flashcard_common.dart';
 import 'flashcard_collections_page.dart';
 import 'flashcard_study_page.dart';
@@ -15,6 +16,7 @@ class StudyHubPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<FlashcardState>();
     final theme = Theme.of(context);
+    final palette = StudyPalette.of(context);
     final total = state.totalCards;
     final mastered = state.masteredCards;
 
@@ -25,6 +27,7 @@ class StudyHubPage extends StatelessWidget {
     ];
 
     return Scaffold(
+      drawer: const AppDrawer(),
       appBar: AppBar(title: const Text('Belajar')),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -34,28 +37,25 @@ class StudyHubPage extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [AppColors.pastelBlue, AppColors.pastelPink],
-                ),
+                gradient: palette.heroGradient,
                 borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: palette.cardBorder),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Progres hafalanmu',
                     style: TextStyle(
-                      color: AppColors.textDark,
+                      color: palette.cardMutedText,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     '$mastered / $total kartu',
-                    style: const TextStyle(
-                      color: AppColors.textDark,
+                    style: TextStyle(
+                      color: palette.cardText,
                       fontSize: 30,
                       fontWeight: FontWeight.w800,
                     ),
@@ -77,7 +77,7 @@ class StudyHubPage extends StatelessWidget {
               icon: Icons.style_rounded,
               title: 'Flashcard',
               subtitle: '${state.collections.length} koleksi • $total kartu',
-              color: AppColors.pastelCyan,
+              color: palette.scheduleCard,
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const FlashcardCollectionsPage(),
@@ -96,8 +96,9 @@ class StudyHubPage extends StatelessWidget {
                   clipBehavior: Clip.antiAlias,
                   child: ListTile(
                     leading: CircleAvatar(
-                      backgroundColor: flashcardColor(pending[i].colorIndex),
-                      foregroundColor: AppColors.textDark,
+                      backgroundColor:
+                          palette.collectionColor(pending[i].colorIndex),
+                      foregroundColor: palette.cardText,
                       child: const Icon(Icons.play_arrow_rounded),
                     ),
                     title: Text(
@@ -117,7 +118,7 @@ class StudyHubPage extends StatelessWidget {
                               .cardsOf(pending[i].id!)
                               .where((c) => !c.isMastered)
                               .toList(),
-                          color: flashcardColor(pending[i].colorIndex),
+                          color: palette.collectionColor(pending[i].colorIndex),
                         ),
                       ),
                     ),
@@ -150,10 +151,14 @@ class _FeatureCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = StudyPalette.of(context);
     final radius = BorderRadius.circular(20);
     return Material(
       color: color,
-      borderRadius: radius,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: palette.cardBorder),
+      ),
       child: InkWell(
         borderRadius: radius,
         onTap: onTap,
@@ -164,10 +169,10 @@ class _FeatureCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.7),
+                  color: palette.chipSurface.withValues(alpha: 0.75),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: Icon(icon, color: AppColors.textDark, size: 30),
+                child: Icon(icon, color: palette.cardText, size: 30),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -176,8 +181,8 @@ class _FeatureCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        color: AppColors.textDark,
+                      style: TextStyle(
+                        color: palette.cardText,
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                       ),
@@ -185,14 +190,14 @@ class _FeatureCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       subtitle,
-                      style: const TextStyle(color: AppColors.textMuted),
+                      style: TextStyle(color: palette.cardMutedText),
                     ),
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.arrow_forward_rounded,
-                color: AppColors.textDark,
+                color: palette.cardText,
               ),
             ],
           ),

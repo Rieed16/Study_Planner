@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../state/study_state.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_gradients.dart';
+import '../widgets/app_drawer.dart';
 
 /// Halaman Dashboard: ringkasan jadwal hari ini & tugas mendekati tenggat.
 class DashboardPage extends StatelessWidget {
@@ -12,6 +12,7 @@ class DashboardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = StudyPalette.of(context);
     final studyState = context.watch<StudyState>();
     final todaySchedules = studyState.todaySchedules;
     final approachingTasks = studyState.approachingDeadlineTasks;
@@ -19,6 +20,7 @@ class DashboardPage extends StatelessWidget {
         DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(DateTime.now());
 
     return Scaffold(
+      drawer: const AppDrawer(),
       appBar: AppBar(
         title: const Text('StudyPlanner'),
         actions: [
@@ -38,16 +40,17 @@ class DashboardPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                gradient: AppGradients.hero,
+                gradient: palette.heroGradient,
                 borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: palette.cardBorder),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Halo, Mahasiswa!',
                     style: TextStyle(
-                      color: AppColors.textDark,
+                      color: palette.cardText,
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
                     ),
@@ -55,8 +58,8 @@ class DashboardPage extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     dateFormatted,
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
+                    style: TextStyle(
+                      color: palette.cardMutedText,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),
@@ -73,7 +76,7 @@ class DashboardPage extends StatelessWidget {
                   child: _StatCard(
                     label: 'Catatan',
                     value: '${studyState.allNotes.length}',
-                    gradient: AppGradients.pink,
+                    gradient: palette.noteGradient,
                     icon: Icons.auto_stories_rounded,
                   ),
                 ),
@@ -82,7 +85,7 @@ class DashboardPage extends StatelessWidget {
                   child: _StatCard(
                     label: 'Jadwal Hari Ini',
                     value: '${todaySchedules.length}',
-                    gradient: AppGradients.cyan,
+                    gradient: palette.scheduleGradient,
                     icon: Icons.event_note_rounded,
                   ),
                 ),
@@ -91,7 +94,7 @@ class DashboardPage extends StatelessWidget {
                   child: _StatCard(
                     label: 'Tugas Aktif',
                     value: '${studyState.pendingTasksCount}',
-                    gradient: AppGradients.yellow,
+                    gradient: palette.taskGradient,
                     icon: Icons.rocket_launch_rounded,
                   ),
                 ),
@@ -109,17 +112,18 @@ class DashboardPage extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  gradient: AppGradients.cyan,
+                  gradient: palette.scheduleGradient,
                   borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: palette.cardBorder),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.weekend_rounded, color: AppColors.textDark),
-                    SizedBox(width: 12),
+                    Icon(Icons.weekend_rounded, color: palette.cardText),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         'Tidak ada jadwal kuliah hari ini. Gunakan waktu untuk mengulas catatan!',
-                        style: TextStyle(color: AppColors.textDark),
+                        style: TextStyle(color: palette.cardText),
                       ),
                     ),
                   ],
@@ -131,14 +135,15 @@ class DashboardPage extends StatelessWidget {
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    gradient: AppGradients.cyan,
+                    gradient: palette.scheduleGradient,
                     borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: palette.cardBorder),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.menu_book_rounded,
-                        color: AppColors.textDark,
+                        color: palette.cardText,
                         size: 28,
                       ),
                       const SizedBox(width: 12),
@@ -148,8 +153,8 @@ class DashboardPage extends StatelessWidget {
                           children: [
                             Text(
                               schedule.course,
-                              style: const TextStyle(
-                                color: AppColors.textDark,
+                              style: TextStyle(
+                                color: palette.cardText,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 15,
                               ),
@@ -157,8 +162,8 @@ class DashboardPage extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(
                               '${schedule.time} • ${schedule.room}',
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
+                              style: TextStyle(
+                                color: palette.cardMutedText,
                                 fontSize: 13,
                               ),
                             ),
@@ -181,17 +186,18 @@ class DashboardPage extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  gradient: AppGradients.yellow,
+                  gradient: palette.taskGradient,
                   borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: palette.cardBorder),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.celebration_rounded, color: AppColors.textDark),
-                    SizedBox(width: 12),
+                    Icon(Icons.celebration_rounded, color: palette.cardText),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         'Belum ada tugas mendesak dalam 2 hari ke depan.',
-                        style: TextStyle(color: AppColors.textDark),
+                        style: TextStyle(color: palette.cardText),
                       ),
                     ),
                   ],
@@ -203,14 +209,15 @@ class DashboardPage extends StatelessWidget {
                       margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        gradient: AppGradients.coral,
+                        gradient: palette.urgentGradient,
                         borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: palette.cardBorder),
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.local_fire_department_rounded,
-                            color: AppColors.textDark,
+                            color: palette.danger,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -221,16 +228,16 @@ class DashboardPage extends StatelessWidget {
                                   task.title,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: AppColors.textDark,
+                                  style: TextStyle(
+                                    color: palette.cardText,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   'Tenggat: ${DateFormat('d MMM yyyy', 'id_ID').format(task.dueDate)}',
-                                  style: const TextStyle(
-                                    color: AppColors.textDark,
+                                  style: TextStyle(
+                                    color: palette.cardMutedText,
                                     fontSize: 12,
                                   ),
                                 ),
@@ -239,7 +246,7 @@ class DashboardPage extends StatelessWidget {
                           ),
                           Checkbox(
                             value: task.isDone,
-                            activeColor: AppColors.textDark,
+                            activeColor: Theme.of(context).colorScheme.primary,
                             shape: const CircleBorder(),
                             onChanged: (_) => context
                                 .read<StudyState>()
@@ -271,21 +278,23 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = StudyPalette.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       decoration: BoxDecoration(
         gradient: gradient,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: palette.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppColors.textDark, size: 22),
+          Icon(icon, color: palette.cardText, size: 22),
           const SizedBox(height: 8),
           Text(
             value,
-            style: const TextStyle(
-              color: AppColors.textDark,
+            style: TextStyle(
+              color: palette.cardText,
               fontSize: 22,
               fontWeight: FontWeight.w800,
             ),
@@ -295,8 +304,8 @@ class _StatCard extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.textDark,
+            style: TextStyle(
+              color: palette.cardMutedText,
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),

@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -57,6 +54,14 @@ class DefaultFirebaseOptions {
     appId: '1:566298585817:android:e7b3704d73e97e74c6ecc8',
     messagingSenderId: '566298585817',
     projectId: 'study-planner-6533c',
+    storageBucket: 'study-planner-6533c.firebasestorage.app',
+  );
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyBatOEEgT8I-z3HNHKeoF-uwJrnveY1j30',
+    appId: '1:566298585817:web:3cce9c5ab24e3e1dc6ecc8',
+    messagingSenderId: '566298585817',
+    projectId: 'study-planner-6533c',
+    authDomain: 'study-planner-6533c.firebaseapp.com',
     storageBucket: 'study-planner-6533c.firebasestorage.app',
   );
 }

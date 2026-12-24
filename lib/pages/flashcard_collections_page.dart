@@ -58,9 +58,10 @@ class _CollectionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = StudyPalette.of(context);
     final cards = context.watch<FlashcardState>().cardsOf(collection.id!);
     final mastered = cards.where((c) => c.isMastered).length;
-    final color = flashcardColor(collection.colorIndex);
+    final color = palette.collectionColor(collection.colorIndex);
     final radius = BorderRadius.circular(20);
 
     return Stack(
@@ -72,8 +73,9 @@ class _CollectionTile extends StatelessWidget {
           bottom: 0,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.45),
+              color: color.withValues(alpha: 0.55),
               borderRadius: radius,
+              border: Border.all(color: palette.cardBorder),
             ),
           ),
         ),
@@ -81,7 +83,10 @@ class _CollectionTile extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 8),
           child: Material(
             color: color,
-            borderRadius: radius,
+            shape: RoundedRectangleBorder(
+              borderRadius: radius,
+              side: BorderSide(color: palette.cardBorder),
+            ),
             child: InkWell(
               borderRadius: radius,
               onTap: () => Navigator.of(context).push(
@@ -102,16 +107,16 @@ class _CollectionTile extends StatelessWidget {
                             collection.name,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textDark,
+                            style: TextStyle(
+                              color: palette.cardText,
                               fontSize: 17,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
-                        const Icon(
+                        Icon(
                           Icons.chevron_right_rounded,
-                          color: AppColors.textDark,
+                          color: palette.cardText,
                         ),
                       ],
                     ),
@@ -121,8 +126,8 @@ class _CollectionTile extends StatelessWidget {
                         collection.description,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
+                        style: TextStyle(
+                          color: palette.cardMutedText,
                           fontSize: 13,
                         ),
                       ),
@@ -134,8 +139,8 @@ class _CollectionTile extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       '${cards.length} kartu • $mastered hafal',
-                      style: const TextStyle(
-                        color: AppColors.textDark,
+                      style: TextStyle(
+                        color: palette.cardText,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),

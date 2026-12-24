@@ -1,70 +1,106 @@
-# StudyPlanner (Catatan dan Jadwal Kuliah)
+# StudyPlanner
 
-Aplikasi Flutter untuk menyatukan catatan kuliah, jadwal kuliah, dan daftar tugas mahasiswa dalam satu tempat dengan pendekatan **offline-first** dan palet warna pastel modern.
+Aplikasi mobile berbasis Flutter untuk membantu mahasiswa menyatukan catatan kuliah, jadwal kuliah, daftar tugas dengan kalender tenggat, serta fitur belajar Flashcard dalam satu tempat dengan pendekatan **offline-first**.
 
-## Fitur Utama (Minggu 1)
-- **Dashboard**: Ringkasan jadwal kuliah hari ini, jumlah catatan, tugas aktif, dan daftar tugas yang mendekati tenggat.
-- **Catatan Kuliah**: Daftar catatan dengan filter per mata kuliah (`ChoiceChip`), penanda catatan penting, tambah/hapus catatan, dan navigasi ke halaman detail dengan passing object `NoteModel`.
-- **Jadwal Kuliah**: Daftar jadwal kuliah tersimpan di SQLite (dengan seed data awal) beserta fitur tambah dan hapus jadwal.
-- **Daftar Tugas (Offline-First)**:
-  - Mengambil tugas dari REST API (`GET /todos`) dan menyimpannya ke SQLite.
-  - Menampilkan banner **Mode Offline** dan data cache SQLite ketika koneksi gagal atau timeout (10 detik).
-  - Menandai tugas selesai/belum selesai, menyoroti tugas mendekati tenggat, dan membuat tugas baru (`POST /todos` + simpan lokal).
-- **Belajar (Flashcard)**: Koleksi flashcard berwarna, tambah/ubah/hapus koleksi dan kartu, animasi flip jawaban, geser antar kartu, penanda hafal, dan ringkasan sesi.
-- **Pengaturan**: Toggle Dark Mode (`SharedPreferencesAsync`), informasi mata kuliah terakhir yang dibuka, dan reset cache lokal.
+## Fitur Utama
+- **Autentikasi & Akun (Firebase Auth)**
+  - Masuk, daftar akun baru, dan lupa kata sandi (reset password via email).
+  - Sesi pengguna tetap aktif melalui `AuthGate` (`StreamBuilder<User?>`).
+  - Mengingat email login terakhir, peringatan error inline, penghitung percobaan gagal, dan tombol reset form.
+- **Dashboard**
+  - Ringkasan tanggal hari ini, jumlah catatan, jadwal kuliah hari ini, dan daftar tugas yang mendekati tenggat.
+- **Catatan Kuliah**
+  - Daftar catatan dengan filter per mata kuliah (`ChoiceChip`), penanda catatan penting, tambah/ubah/hapus catatan, dan halaman detail catatan.
+  - Sinkronisasi cloud per pengguna melalui Cloud Firestore (`users/{uid}/notes`) dengan Security Rules.
+- **Jadwal Kuliah**
+  - Pengelompokan jadwal per hari (diurutkan dari jam paling pagi), penanda hari ini, serta tambah dan hapus jadwal.
+- **Daftar Tugas & Kalender Tenggat**
+  - Kalender bulanan dengan penanda warna status tugas (mendesak, aktif, selesai).
+  - Filter tugas **Aktif / Selesai** dan countdown tenggat waktu.
+  - Mengambil tugas dari REST API (`GET /todos`) dan menyimpan ke penyimpanan lokal (offline-first).
+  - Menambah tugas baru (`POST /todos` + simpan lokal), menandai selesai/urungkan via `SnackBar`, serta menampilkan banner **Mode Offline** saat tidak terhubung ke server.
+- **Belajar (Flashcard)**
+  - Progres hafalan keseluruhan dan daftar koleksi yang perlu dilanjutkan.
+  - Kelola koleksi dan kartu flashcard (tambah, ubah, hapus, pilihan warna).
+  - Sesi belajar interaktif dengan kartu bolak-balik (`FlipCard`), navigasi geser (`SwipeDeck`), acak kartu, dan ringkasan hasil sesi.
+- **Drawer & Pengaturan**
+  - `AppDrawer` menampilkan profil pengguna, navigasi cepat, pemilih tema instan, toggle **Mode Gelap**, tautan ke halaman **Pengaturan**, dan tombol **Keluar** dengan dialog konfirmasi.
+  - **4 Preset Tema Visual** (masing-masing mendukung Light Mode & Dark Mode):
+    - **Cozy Study** *(default)* — hangat & tenang.
+    - **Forest Calm** — sejuk hijau daun.
+    - **Ocean Mist** — fokus & jernih.
+    - **Pastel Soft** — ceria & lembut.
+  - Penyimpanan preferensi tema, mode gelap, mata kuliah terakhir, dan email terakhir menggunakan `SharedPreferencesAsync`.
+  - Opsi **Reset Cache Lokal** untuk menghapus cache dan mengembalikan data serta preferensi awal.
+- **Notifikasi (Firebase Cloud Messaging)**
+  - Permintaan izin notifikasi, penyimpanan FCM device token ke profil pengguna (`users/{uid}`), dan penampilan pesan *foreground* melalui `SnackBar`.
 
 ## Endpoint REST API
 Base URL: `https://jsonplaceholder.typicode.com`
-- `GET /todos?_limit=12` — Mengambil daftar tugas simulasi dari dosen.
-- `POST /todos` — Mengirim tugas baru ke server.
+- `GET /todos?_limit=12` — Mengambil daftar tugas.
+- `POST /todos` — Mengirim tugas baru.
 
-## Struktur Tabel SQLite (`study_planner.db`)
-1. **`notes`**
-   - `id` (`INTEGER PRIMARY KEY AUTOINCREMENT`)
-   - `title` (`TEXT NOT NULL`)
-   - `content` (`TEXT NOT NULL`)
-   - `course` (`TEXT NOT NULL`)
-   - `isImportant` (`INTEGER NOT NULL DEFAULT 0`)
-2. **`schedules`**
-   - `id` (`INTEGER PRIMARY KEY AUTOINCREMENT`)
-   - `course` (`TEXT NOT NULL`)
-   - `day` (`TEXT NOT NULL`)
-   - `time` (`TEXT NOT NULL`)
-   - `room` (`TEXT NOT NULL`)
-3. **`tasks`**
-   - `id` (`INTEGER PRIMARY KEY AUTOINCREMENT`)
-   - `title` (`TEXT NOT NULL`)
-   - `dueDate` (`TEXT NOT NULL` — format ISO-8601)
-   - `isDone` (`INTEGER NOT NULL DEFAULT 0`)
+## Struktur Data
 
-4. **`flashcard_collections`** (skema versi 2)
-   - `id` (`INTEGER PRIMARY KEY AUTOINCREMENT`)
-   - `name` (`TEXT NOT NULL`)
-   - `description` (`TEXT NOT NULL`)
-   - `colorIndex` (`INTEGER NOT NULL DEFAULT 0`)
-5. **`flashcards`**
-   - `id` (`INTEGER PRIMARY KEY AUTOINCREMENT`)
-   - `collectionId` (`INTEGER NOT NULL`)
-   - `question` (`TEXT NOT NULL`)
-   - `answer` (`TEXT NOT NULL`)
-   - `isMastered` (`INTEGER NOT NULL DEFAULT 0`)
+### SQLite (`study_planner.db` — Android/iOS, fallback in-memory di Web)
+- **`notes`**: `id`, `title`, `content`, `course`, `isImportant`
+- **`schedules`**: `id`, `course`, `day`, `time`, `room`
+- **`tasks`**: `id`, `title`, `dueDate` (ISO-8601), `isDone`
+- **`flashcard_collections`**: `id`, `name`, `description`, `colorIndex`
+- **`flashcards`**: `id`, `collectionId`, `question`, `answer`, `isMastered`
 
-## Cara Menjalankan Project
+### Cloud Firestore
+- **`users/{uid}`**: `uid`, `email`, `displayName` *(opsional)*, `fcmToken` *(opsional)*, `updatedAt`
+- **`users/{uid}/notes/{noteId}`**: `title`, `content`, `course`, `isImportant`, `updatedAt`
+
+## Struktur Folder
+```text
+lib/
+  main.dart
+  auth_gate.dart
+  firebase_options.dart
+  theme/          # AppColors, StudyPalette (ThemeExtension), AppTheme
+  models/         # NoteModel, ScheduleModel, TaskModel, Flashcard
+  state/          # AccountState, ThemeState, StudyState, FlashcardState
+  services/       # AuthService, ProfileService, NoteService, ApiService, StudyRepository
+  messaging/      # MessagingService (FCM)
+  storage/        # SettingsStorage (SharedPreferencesAsync), DatabaseHelper (SQLite)
+  utils/          # Validator form bersama
+  widgets/        # AppDrawer, TaskCalendar, FlipCard, SwipeDeck, komponen Flashcard
+  pages/          # Login, Register, Dashboard, Catatan, Jadwal, Tugas, Belajar, Pengaturan
+test/
+  helpers/        # Fake services & repository
+  unit/           # Unit test model, state, dan service
+  widget/         # Widget test halaman
+integration_test/ # Integration test alur utama aplikasi
+firestore.rules   # Firestore Security Rules
+```
+
+## Cara Menjalankan Aplikasi
 1. Pastikan Flutter SDK sudah terpasang (`flutter --version`).
-2. Unduh seluruh dependency:
+2. Unduh dependencies:
    ```bash
    flutter pub get
    ```
-3. Periksa analisis statis:
+3. Jalankan analisis statis:
    ```bash
    flutter analyze
    ```
-4. Jalankan aplikasi di emulator atau perangkat Android/iOS:
+4. Jalankan aplikasi:
    ```bash
    flutter run
    ```
+   Untuk menjalankan di browser Web (misalnya Edge):
+   ```bash
+   flutter run -d edge
+   ```
 
-## Kesiapan Integrasi Firebase (Minggu 2)
-- `lib/firebase_options.dart` sudah tersedia.
-- Model (`NoteModel`, `ScheduleModel`, `TaskModel`) sudah memiliki serialisasi `toJson` dan `fromJson`.
-- `StudyRepository` memisahkan sumber data dari UI sehingga siap dihubungkan dengan Firebase Auth, Cloud Firestore, dan Firebase Cloud Messaging (FCM) pada Minggu 2.
+## Cara Menjalankan Test
+- Unit & Widget test:
+  ```bash
+  flutter test
+  ```
+- Integration test (membutuhkan emulator atau perangkat terhubung):
+  ```bash
+  flutter test integration_test/app_test.dart
+  ```

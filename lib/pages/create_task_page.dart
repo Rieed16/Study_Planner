@@ -85,6 +85,7 @@ class _CreateTaskPageState extends State<CreateTaskPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = StudyPalette.of(context);
     final dateText =
         DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(_selectedDueDate);
 
@@ -100,17 +101,18 @@ class _CreateTaskPageState extends State<CreateTaskPage> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.pastelYellow,
+                color: palette.taskCard,
                 borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: palette.cardBorder),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(Icons.info_outline, color: AppColors.textDark),
-                  SizedBox(width: 10),
+                  Icon(Icons.info_outline, color: palette.cardText),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'Tugas baru akan dikirim ke REST API (/todos) dan otomatis disimpan ke SQLite.',
-                      style: TextStyle(color: AppColors.textDark, fontSize: 13),
+                      style: TextStyle(color: palette.cardText, fontSize: 13),
                     ),
                   ),
                 ],
@@ -118,6 +120,7 @@ class _CreateTaskPageState extends State<CreateTaskPage> {
             ),
             const SizedBox(height: 20),
             TextFormField(
+              key: const Key('task_title_field'),
               controller: _titleController,
               decoration: const InputDecoration(
                 labelText: 'Judul Tugas',
@@ -132,6 +135,7 @@ class _CreateTaskPageState extends State<CreateTaskPage> {
             ),
             const SizedBox(height: 16),
             InkWell(
+              key: const Key('task_date_picker'),
               borderRadius: BorderRadius.circular(12),
               onTap: _pickDate,
               child: InputDecorator(
@@ -144,6 +148,7 @@ class _CreateTaskPageState extends State<CreateTaskPage> {
             ),
             const SizedBox(height: 16),
             InkWell(
+              key: const Key('task_date_picker'),
               borderRadius: BorderRadius.circular(12),
               onTap: _pickTime,
               child: InputDecorator(
@@ -156,6 +161,7 @@ class _CreateTaskPageState extends State<CreateTaskPage> {
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
+              key: const Key('task_submit_button'),
               onPressed: _isSubmitting ? null : _submitTask,
               icon: _isSubmitting
                   ? const SizedBox(

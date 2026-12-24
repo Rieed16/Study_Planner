@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/schedule_model.dart';
 import '../state/study_state.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_gradients.dart';
+import '../widgets/app_drawer.dart';
 
 /// Halaman daftar jadwal kuliah offline-first dengan fitur tambah jadwal.
 class SchedulePage extends StatelessWidget {
@@ -47,6 +47,7 @@ class SchedulePage extends StatelessWidget {
     final groups = _groupByDay(studyState.schedules);
 
     return Scaffold(
+      drawer: const AppDrawer(),
       appBar: AppBar(
         title: const Text('Jadwal Kuliah'),
       ),
@@ -222,6 +223,7 @@ class _DayHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final palette = StudyPalette.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
@@ -232,13 +234,14 @@ class _DayHeader extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
               decoration: BoxDecoration(
-                gradient: AppGradients.hero,
+                gradient: palette.heroGradient,
                 borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: palette.cardBorder),
               ),
-              child: const Text(
+              child: Text(
                 'Hari ini',
                 style: TextStyle(
-                  color: AppColors.textDark,
+                  color: palette.cardText,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -260,13 +263,15 @@ class _ScheduleTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = StudyPalette.of(context);
     final parts = item.time.split(RegExp(r'\s*[-–]\s*'));
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        gradient: AppGradients.cyan,
+        gradient: palette.scheduleGradient,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: palette.cardBorder),
       ),
       child: Row(
         children: [
@@ -274,7 +279,7 @@ class _ScheduleTile extends StatelessWidget {
             width: 68,
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
             decoration: BoxDecoration(
-              color: AppColors.lightSurface.withValues(alpha: 0.8),
+              color: palette.chipSurface.withValues(alpha: 0.85),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
@@ -282,8 +287,8 @@ class _ScheduleTile extends StatelessWidget {
                 Text(
                   parts.first,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppColors.textDark,
+                  style: TextStyle(
+                    color: palette.cardText,
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
                   ),
@@ -292,8 +297,8 @@ class _ScheduleTile extends StatelessWidget {
                   Text(
                     parts[1],
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
+                    style: TextStyle(
+                      color: palette.cardMutedText,
                       fontSize: 12,
                     ),
                   ),
@@ -307,8 +312,8 @@ class _ScheduleTile extends StatelessWidget {
               children: [
                 Text(
                   item.course,
-                  style: const TextStyle(
-                    color: AppColors.textDark,
+                  style: TextStyle(
+                    color: palette.cardText,
                     fontWeight: FontWeight.w700,
                     fontSize: 16,
                   ),
@@ -316,8 +321,8 @@ class _ScheduleTile extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   item.room,
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
+                  style: TextStyle(
+                    color: palette.cardMutedText,
                     fontSize: 13,
                   ),
                 ),
@@ -327,9 +332,9 @@ class _ScheduleTile extends StatelessWidget {
           if (item.id != null)
             IconButton(
               tooltip: 'Hapus Jadwal',
-              icon: const Icon(
+              icon: Icon(
                 Icons.delete_outline_rounded,
-                color: AppColors.textDark,
+                color: palette.cardText,
               ),
               onPressed: () =>
                   context.read<StudyState>().deleteSchedule(item.id!),
