@@ -138,7 +138,7 @@ class AppDrawer extends StatelessWidget {
                       leading: Icon(
                         _tabs[i].icon,
                         color: currentIndex == i
-                            ? theme.colorScheme.primary
+                            ? palette.cardText
                             : null,
                       ),
                       title: Text(
@@ -148,7 +148,7 @@ class AppDrawer extends StatelessWidget {
                               ? FontWeight.w700
                               : FontWeight.w500,
                           color: currentIndex == i
-                              ? theme.colorScheme.primary
+                              ? palette.cardText
                               : null,
                         ),
                       ),
@@ -271,11 +271,15 @@ class AppDrawer extends StatelessWidget {
                   key: const Key('drawer_logout_tile'),
                   leading: Icon(
                     Icons.logout_rounded,
-                    color: palette.danger,
+                    color: (theme.brightness == Brightness.dark
+      ? const Color(0xFFF87171)
+      : palette.danger),
                   ),
                   title: Text(
                     'Keluar',
-                    style: TextStyle(color: palette.danger),
+                    style: TextStyle(color: (theme.brightness == Brightness.dark
+      ? const Color(0xFFF87171)
+      : palette.danger)),
                   ),
                   onTap: () {
                     Navigator.pop(context);

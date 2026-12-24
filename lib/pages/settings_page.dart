@@ -79,7 +79,9 @@ class SettingsPage extends StatelessWidget {
                         ? null
                         : () => context.read<AccountState>().signOut(),
                     style: TextButton.styleFrom(
-                      foregroundColor: palette.danger,
+                      foregroundColor: (theme.brightness == Brightness.dark
+      ? const Color(0xFFF87171)
+      : palette.danger),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 8,
@@ -217,14 +219,18 @@ class SettingsPage extends StatelessWidget {
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               leading: Icon(
                 Icons.delete_sweep_rounded,
-                color: palette.danger,
+                color: (theme.brightness == Brightness.dark
+      ? const Color(0xFFF87171)
+      : palette.danger),
               ),
               title: Text(
                 'Reset Cache Lokal',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 15,
-                  color: palette.danger,
+                  color: (theme.brightness == Brightness.dark
+      ? const Color(0xFFF87171)
+      : palette.danger),
                 ),
               ),
               subtitle: Text(

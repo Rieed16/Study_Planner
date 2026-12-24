@@ -452,7 +452,7 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: colorScheme,
-      extensions: const [StudyPalette.cozyDark],
+      extensions: [StudyPalette.cozyDark],
       scaffoldBackgroundColor: AppColors.cozyDarkBackground,
       dividerColor: AppColors.cozyDarkBorder,
       appBarTheme: const AppBarTheme(
@@ -749,7 +749,7 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: colorScheme,
-      extensions: const [StudyPalette.pastelDark],
+      extensions: [StudyPalette.pastelDark],
       scaffoldBackgroundColor: AppColors.darkBackground,
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.darkSurface,

@@ -84,6 +84,15 @@ class FlashcardDetailPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 FilledButton.icon(
+                  // Mode gelap: tombol navy seperti tampilan sebelumnya.
+                  style: Theme.of(context).brightness == Brightness.dark
+                      ? FilledButton.styleFrom(
+                          backgroundColor:
+                              Theme.of(context).colorScheme.surface,
+                          foregroundColor:
+                              Theme.of(context).colorScheme.onSurface,
+                        )
+                      : null,
                   onPressed: cards.isEmpty
                       ? null
                       : () => Navigator.of(context).push(

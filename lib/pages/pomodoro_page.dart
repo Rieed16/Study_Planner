@@ -64,18 +64,26 @@ class PomodoroPage extends StatelessWidget {
                     builder: (context, progress, child) => CustomPaint(
                       painter: _RingPainter(
                         progress: progress,
-                        colors: isFocus
-                            ? [
-                                theme.colorScheme.primary,
-                                palette.warning,
-                                palette.danger,
-                                theme.colorScheme.primary,
+                        // Tema Pastel: gradasi biru -> pink seperti kartu di aplikasi.
+                        colors: palette.heroGradient.colors.first ==
+                                AppColors.pastelBlue
+                            ? const [
+                                AppColors.pastelBlue,
+                                AppColors.pastelPink,
+                                AppColors.pastelBlue,
                               ]
-                            : [
-                                palette.success,
-                                theme.colorScheme.primary,
-                                palette.success,
-                              ],
+                            : isFocus
+                                ? [
+                                    theme.colorScheme.primary,
+                                    palette.warning,
+                                    palette.danger,
+                                    theme.colorScheme.primary,
+                                  ]
+                                : [
+                                    palette.success,
+                                    theme.colorScheme.primary,
+                                    palette.success,
+                                  ],
                         trackColor:
                             theme.colorScheme.onSurface.withValues(alpha: 0.08),
                       ),

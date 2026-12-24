@@ -27,11 +27,11 @@ class AppColors {
   static const Color cozyDarkTextMuted = Color(0xFFA89E92);
 
   // ==================== PRESET 2: PASTEL MODERN (DIHALUSKAN) ====================
-  static const Color pastelCyan = Color(0xFFD0ECF0);
-  static const Color pastelBlue = Color(0xFFD1E5F4);
-  static const Color pastelPink = Color(0xFFECDBE4);
-  static const Color pastelCoral = Color(0xFFF0D2D3);
-  static const Color pastelYellow = Color(0xFFF4ECCF);
+  static const Color pastelCyan = Color(0xFFB8EDF8);
+  static const Color pastelBlue = Color(0xFFB3D9F9);
+  static const Color pastelPink = Color(0xFFFFD9EC);
+  static const Color pastelCoral = Color(0xFFFAAFB4);
+  static const Color pastelYellow = Color(0xFFFFF1C1);
 
   static const Color textDark = Color(0xFF1F2937);
   static const Color textMuted = Color(0xFF4B5563);
@@ -39,7 +39,7 @@ class AppColors {
   static const Color lightSurface = Color(0xFFFFFFFF);
   static const Color lightBorder = Color(0xFFE2E8F0);
 
-  static const Color darkBackground = Color(0xFF111827);
+  static const Color darkBackground = Color(0xFF0F172A);
   static const Color darkSurface = Color(0xFF1E293B);
   static const Color darkSurfaceElevated = Color(0xFF273449);
   static const Color textLight = Color(0xFFE5E7EB);
@@ -163,57 +163,11 @@ class StudyPalette extends ThemeExtension<StudyPalette> {
     danger: Color(0xFFA8533E),
   );
 
-  static const StudyPalette cozyDark = StudyPalette(
-    heroGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF28342C), Color(0xFF2F2822)],
-    ),
-    noteGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF2E2822), Color(0xFF26211D)],
-    ),
-    scheduleGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF232F28), Color(0xFF1F2923)],
-    ),
-    taskGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF302A21), Color(0xFF28231C)],
-    ),
-    urgentGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF3A2822), Color(0xFF30221D)],
-    ),
-    doneGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF232F28), Color(0xFF202A24)],
-    ),
-    noteCard: Color(0xFF2B2520),
-    scheduleCard: Color(0xFF222E27),
-    taskCard: Color(0xFF2E2820),
-    urgentCard: Color(0xFF382620),
-    chipSurface: Color(0xFF3A332D),
-    chipSelected: Color(0xFF2D3C32),
-    cardText: Color(0xFFEAE2D7),
-    cardMutedText: Color(0xFFB0A699),
-    cardBorder: Color(0xFF3B342E),
-    elevatedSurface: Color(0xFF2C2723),
-    collectionColors: [
-      Color(0xFF2A3830), // dark sage
-      Color(0xFF352D25), // warm umber
-      Color(0xFF263237), // deep slate
-      Color(0xFF352F22), // warm olive
-      Color(0xFF3B2A24), // deep clay
-    ],
-    success: Color(0xFF7FB08E),
-    warning: Color(0xFFD4A15A),
-    danger: Color(0xFFD97F68),
+  // Mode gelap: warna kartu & gradasi SAMA dengan mode terang.
+  // Yang digelapkan hanya permukaan netral dan garis tepi.
+  static final StudyPalette cozyDark = cozyLight.copyWith(
+    elevatedSurface: const Color(0xFF2C2723),
+    cardBorder: const Color(0xFF3B342E),
   );
 
   // ==================== FOREST CALM ====================
@@ -270,57 +224,11 @@ class StudyPalette extends ThemeExtension<StudyPalette> {
     danger: Color(0xFFA34232),
   );
 
-  static const StudyPalette forestDark = StudyPalette(
-    heroGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF1D3527), Color(0xFF213128)],
-    ),
-    noteGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF1B2B22), Color(0xFF16241C)],
-    ),
-    scheduleGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF1A3125), Color(0xFF16281F)],
-    ),
-    taskGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF2B2A1F), Color(0xFF232219)],
-    ),
-    urgentGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF342420), Color(0xFF2B1E1A)],
-    ),
-    doneGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF1B3326), Color(0xFF172B20)],
-    ),
-    noteCard: Color(0xFF1B2B22),
-    scheduleCard: Color(0xFF1A3125),
-    taskCard: Color(0xFF2A291E),
-    urgentCard: Color(0xFF342420),
-    chipSurface: Color(0xFF263B2F),
-    chipSelected: Color(0xFF224230),
-    cardText: Color(0xFFE3EFE7),
-    cardMutedText: Color(0xFF99B3A3),
-    cardBorder: Color(0xFF2A4234),
-    elevatedSurface: Color(0xFF1E3026),
-    collectionColors: [
-      Color(0xFF1E3A2B),
-      Color(0xFF243329),
-      Color(0xFF1B3332),
-      Color(0xFF2E2C1E),
-      Color(0xFF362521),
-    ],
-    success: Color(0xFF66C28A),
-    warning: Color(0xFFD9AA59),
-    danger: Color(0xFFE07A66),
+  // Mode gelap: warna kartu & gradasi SAMA dengan mode terang.
+  // Yang digelapkan hanya permukaan netral dan garis tepi.
+  static final StudyPalette forestDark = forestLight.copyWith(
+    elevatedSurface: const Color(0xFF1E3026),
+    cardBorder: const Color(0xFF2A4234),
   );
 
   // ==================== OCEAN MIST ====================
@@ -377,57 +285,11 @@ class StudyPalette extends ThemeExtension<StudyPalette> {
     danger: Color(0xFFA84C42),
   );
 
-  static const StudyPalette oceanDark = StudyPalette(
-    heroGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF1B303A), Color(0xFF1F2D36)],
-    ),
-    noteGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF1A2A32), Color(0xFF16232A)],
-    ),
-    scheduleGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF18313A), Color(0xFF14272F)],
-    ),
-    taskGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF2A2B22), Color(0xFF22231B)],
-    ),
-    urgentGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF332425), Color(0xFF2A1E1F)],
-    ),
-    doneGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF18312F), Color(0xFF142826)],
-    ),
-    noteCard: Color(0xFF1A2A32),
-    scheduleCard: Color(0xFF18313A),
-    taskCard: Color(0xFF292A21),
-    urgentCard: Color(0xFF332425),
-    chipSurface: Color(0xFF243943),
-    chipSelected: Color(0xFF20404D),
-    cardText: Color(0xFFE3EEF2),
-    cardMutedText: Color(0xFF96B0BC),
-    cardBorder: Color(0xFF28404C),
-    elevatedSurface: Color(0xFF1C2F38),
-    collectionColors: [
-      Color(0xFF1C3642),
-      Color(0xFF22303A),
-      Color(0xFF1A3533),
-      Color(0xFF2C2C21),
-      Color(0xFF362527),
-    ],
-    success: Color(0xFF5BC0B4),
-    warning: Color(0xFFD9AE62),
-    danger: Color(0xFFE08075),
+  // Mode gelap: warna kartu & gradasi SAMA dengan mode terang.
+  // Yang digelapkan hanya permukaan netral dan garis tepi.
+  static final StudyPalette oceanDark = oceanLight.copyWith(
+    elevatedSurface: const Color(0xFF1C2F38),
+    cardBorder: const Color(0xFF28404C),
   );
 
   // ==================== PASTEL MODERN (SOFTENED) ====================
@@ -440,7 +302,7 @@ class StudyPalette extends ThemeExtension<StudyPalette> {
     noteGradient: LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [AppColors.pastelPink, Color(0xFFF3E6EC)],
+      colors: [AppColors.pastelPink, AppColors.pastelCoral],
     ),
     scheduleGradient: LinearGradient(
       begin: Alignment.topLeft,
@@ -450,12 +312,12 @@ class StudyPalette extends ThemeExtension<StudyPalette> {
     taskGradient: LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [AppColors.pastelYellow, Color(0xFFF7F1DC)],
+      colors: [AppColors.pastelYellow, AppColors.pastelPink],
     ),
     urgentGradient: LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [AppColors.pastelCoral, Color(0xFFF3DFE0)],
+      colors: [AppColors.pastelCoral, AppColors.pastelPink],
     ),
     doneGradient: LinearGradient(
       begin: Alignment.topLeft,
@@ -484,57 +346,11 @@ class StudyPalette extends ThemeExtension<StudyPalette> {
     danger: Color(0xFFB91C1C),
   );
 
-  static const StudyPalette pastelDark = StudyPalette(
-    heroGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF233247), Color(0xFF31283B)],
-    ),
-    noteGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF322739), Color(0xFF28202E)],
-    ),
-    scheduleGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF1E333C), Color(0xFF202D3E)],
-    ),
-    taskGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF343022), Color(0xFF2A271C)],
-    ),
-    urgentGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF3A252A), Color(0xFF2E1E22)],
-    ),
-    doneGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF1E3239), Color(0xFF1B282E)],
-    ),
-    noteCard: Color(0xFF302636),
-    scheduleCard: Color(0xFF1E323B),
-    taskCard: Color(0xFF332F21),
-    urgentCard: Color(0xFF3A252A),
-    chipSurface: Color(0xFF334155),
-    chipSelected: Color(0xFF2B3F5A),
-    cardText: AppColors.textLight,
-    cardMutedText: AppColors.textLightMuted,
-    cardBorder: Color(0xFF334155),
-    elevatedSurface: AppColors.darkSurfaceElevated,
-    collectionColors: [
-      Color(0xFF243449),
-      Color(0xFF35283B),
-      Color(0xFF1E353D),
-      Color(0xFF353122),
-      Color(0xFF3D272B),
-    ],
-    success: Color(0xFF4ADE80),
-    warning: Color(0xFFFBBF24),
-    danger: Color(0xFFF87171),
+  // Mode gelap: warna kartu & gradasi SAMA dengan mode terang.
+  // Yang digelapkan hanya permukaan netral dan garis tepi.
+  static final StudyPalette pastelDark = pastelLight.copyWith(
+    elevatedSurface: const Color(0xFF273449),
+    cardBorder: const Color(0xFF334155),
   );
 
   @override

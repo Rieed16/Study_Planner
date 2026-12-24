@@ -18,6 +18,8 @@ class NotesPage extends StatelessWidget {
     return Scaffold(
       drawer: const AppDrawer(),
       appBar: AppBar(
+        // Tampilkan tombol kembali jika halaman ini dibuka dari halaman lain.
+        leading: Navigator.of(context).canPop() ? const BackButton() : null,
         title: const Text('Catatan Kuliah'),
       ),
       body: Consumer<StudyState>(

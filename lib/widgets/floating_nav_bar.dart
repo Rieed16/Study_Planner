@@ -92,7 +92,8 @@ class FloatingNavBar extends StatelessWidget {
     final item = items[index];
     final selected = index == currentIndex;
     final palette = StudyPalette.of(context);
-    final idleColor = palette.cardMutedText;
+    final idleColor = Theme.of(context).textTheme.bodySmall?.color ??
+        Theme.of(context).colorScheme.onSurface;
     final radius = BorderRadius.circular(24);
 
     return Semantics(
