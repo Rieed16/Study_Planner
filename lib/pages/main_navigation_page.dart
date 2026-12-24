@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../widgets/floating_nav_bar.dart';
 import 'dashboard_page.dart';
-import 'notes_page.dart';
 import 'schedule_page.dart';
 import 'settings_page.dart';
 import 'study_hub_page.dart';
 import 'tasks_page.dart';
 
-/// Halaman navigasi utama dengan menu bawah melayang (6 tab).
+/// Halaman navigasi utama dengan menu bawah melayang (5 tab).
 class MainNavigationPage extends StatefulWidget {
   const MainNavigationPage({super.key});
 
@@ -21,7 +20,6 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
 
   static const List<Widget> _pages = [
     DashboardPage(),
-    NotesPage(),
     SchedulePage(),
     TasksPage(),
     StudyHubPage(),
@@ -47,11 +45,6 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
             icon: Icons.dashboard_outlined,
             activeIcon: Icons.dashboard_rounded,
             label: 'Dashboard',
-          ),
-          FloatingNavItem(
-            icon: Icons.note_alt_outlined,
-            activeIcon: Icons.note_alt_rounded,
-            label: 'Catatan',
           ),
           FloatingNavItem(
             icon: Icons.calendar_today_outlined,
