@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 
 import '../state/pomodoro_state.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_gradients.dart';
 
 /// Halaman timer Pomodoro.
 class PomodoroPage extends StatelessWidget {
@@ -15,6 +14,7 @@ class PomodoroPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<PomodoroState>();
     final theme = Theme.of(context);
+    final palette = StudyPalette.of(context);
     final isFocus = state.phase == PomodoroPhase.focus;
 
     return Scaffold(
@@ -65,16 +65,16 @@ class PomodoroPage extends StatelessWidget {
                       painter: _RingPainter(
                         progress: progress,
                         colors: isFocus
-                            ? const [
-                                AppColors.pastelBlue,
-                                AppColors.pastelPink,
-                                AppColors.pastelCoral,
-                                AppColors.pastelBlue,
+                            ? [
+                                theme.colorScheme.primary,
+                                palette.warning,
+                                palette.danger,
+                                theme.colorScheme.primary,
                               ]
-                            : const [
-                                AppColors.pastelCyan,
-                                AppColors.pastelBlue,
-                                AppColors.pastelCyan,
+                            : [
+                                palette.success,
+                                theme.colorScheme.primary,
+                                palette.success,
                               ],
                         trackColor:
                             theme.colorScheme.onSurface.withValues(alpha: 0.08),
@@ -135,7 +135,7 @@ class PomodoroPage extends StatelessWidget {
                       height: 12,
                       decoration: BoxDecoration(
                         gradient: i < state.cycleProgress
-                            ? AppGradients.hero
+                            ? palette.heroGradient
                             : null,
                         color: theme.colorScheme.onSurface
                             .withValues(alpha: 0.12),
@@ -173,8 +173,9 @@ class PomodoroPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                gradient: AppGradients.hero,
+                gradient: palette.heroGradient,
                 borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: palette.cardBorder),
               ),
               child: Row(
                 children: [
@@ -240,17 +241,18 @@ class _PlayButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = StudyPalette.of(context);
     return Tooltip(
       message: isRunning ? 'Jeda' : 'Mulai',
       child: Material(
         color: Colors.transparent,
         shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,
-        elevation: 4,
+        elevation: 2,
         child: Ink(
           width: 80,
           height: 80,
-          decoration: const BoxDecoration(gradient: AppGradients.hero),
+          decoration: BoxDecoration(gradient: palette.heroGradient),
           child: InkWell(
             onTap: onPressed,
             child: AnimatedSwitcher(
@@ -261,7 +263,7 @@ class _PlayButton extends StatelessWidget {
                 isRunning ? Icons.pause_rounded : Icons.play_arrow_rounded,
                 key: ValueKey(isRunning),
                 size: 44,
-                color: AppColors.textDark,
+                color: palette.cardText,
               ),
             ),
           ),
@@ -279,18 +281,19 @@ class _TodayStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = StudyPalette.of(context);
     return Expanded(
       child: Column(
         children: [
           Text(
             value,
-            style: const TextStyle(
-              color: AppColors.textDark,
+            style: TextStyle(
+              color: palette.cardText,
               fontSize: 28,
               fontWeight: FontWeight.w800,
             ),
           ),
-          Text(label, style: const TextStyle(color: AppColors.textDark)),
+          Text(label, style: TextStyle(color: palette.cardMutedText)),
         ],
       ),
     );

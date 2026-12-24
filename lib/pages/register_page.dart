@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../state/account_state.dart';
+import '../storage/settings_storage.dart';
 import '../utils/validators.dart';
 
 /// Halaman Registrasi akun baru menggunakan Firebase Auth & Firestore.
@@ -34,11 +35,18 @@ class _RegisterPageState extends State<RegisterPage> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final accountState = context.read<AccountState>();
+    final email = _emailController.text.trim();
     final success = await accountState.register(
       name: _nameController.text.trim(),
-      email: _emailController.text.trim(),
+      email: email,
       password: _passwordController.text,
     );
+
+    if (success) {
+      try {
+        await SettingsStorage().setLastEmail(email);
+      } catch (_) {}
+    }
 
     if (!mounted) return;
     if (success) {

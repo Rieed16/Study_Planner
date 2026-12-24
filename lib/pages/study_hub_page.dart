@@ -87,7 +87,7 @@ class StudyHubPage extends StatelessWidget {
               icon: Icons.auto_stories_rounded,
               title: 'Catatan Kuliah',
               subtitle: '$noteCount catatan',
-              color: AppColors.pastelYellow,
+              color: palette.taskCard,
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const NotesPage()),
               ),
@@ -115,7 +115,7 @@ class StudyHubPage extends StatelessWidget {
               icon: Icons.timer_rounded,
               title: 'Pomodoro',
               subtitle: pomodoro,
-              color: AppColors.pastelPink,
+              color: palette.noteCard,
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const PomodoroPage(),

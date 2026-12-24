@@ -34,7 +34,9 @@ class _LoginPageState extends State<LoginPage> {
     try {
       final email = await SettingsStorage().getLastEmail();
       if (!mounted || email == null || email.isEmpty) return;
-      _emailController.text = email;
+      if (_emailController.text.isEmpty) {
+        _emailController.text = email;
+      }
     } catch (_) {
       // Abaikan jika platform storage belum diinisialisasi (mis. pada widget test).
     }
@@ -60,6 +62,14 @@ class _LoginPageState extends State<LoginPage> {
       password: _passwordController.text,
     );
 
+    if (success) {
+      // Simpan SEBELUM cek mounted, karena AuthGate langsung mengganti LoginPage
+      // begitu authStateChanges() memancarkan sesi login.
+      try {
+        await SettingsStorage().setLastEmail(email);
+      } catch (_) {}
+    }
+
     if (!mounted) return;
     if (!success) {
       final err = accountState.errorMessage ?? 'Email atau kata sandi salah.';
@@ -77,10 +87,6 @@ class _LoginPageState extends State<LoginPage> {
       _errorMessage = '';
       _failedAttempts = 0;
     });
-
-    try {
-      await SettingsStorage().setLastEmail(email);
-    } catch (_) {}
   }
 
   Future<void> _handleForgotPassword() async {
