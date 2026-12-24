@@ -10,6 +10,7 @@ Aplikasi Flutter untuk menyatukan catatan kuliah, jadwal kuliah, dan daftar tuga
   - Mengambil tugas dari REST API (`GET /todos`) dan menyimpannya ke SQLite.
   - Menampilkan banner **Mode Offline** dan data cache SQLite ketika koneksi gagal atau timeout (10 detik).
   - Menandai tugas selesai/belum selesai, menyoroti tugas mendekati tenggat, dan membuat tugas baru (`POST /todos` + simpan lokal).
+- **Belajar (Flashcard)**: Koleksi flashcard berwarna, tambah/ubah/hapus koleksi dan kartu, animasi flip jawaban, geser antar kartu, penanda hafal, dan ringkasan sesi.
 - **Pengaturan**: Toggle Dark Mode (`SharedPreferencesAsync`), informasi mata kuliah terakhir yang dibuka, dan reset cache lokal.
 
 ## Endpoint REST API
@@ -35,6 +36,18 @@ Base URL: `https://jsonplaceholder.typicode.com`
    - `title` (`TEXT NOT NULL`)
    - `dueDate` (`TEXT NOT NULL` — format ISO-8601)
    - `isDone` (`INTEGER NOT NULL DEFAULT 0`)
+
+4. **`flashcard_collections`** (skema versi 2)
+   - `id` (`INTEGER PRIMARY KEY AUTOINCREMENT`)
+   - `name` (`TEXT NOT NULL`)
+   - `description` (`TEXT NOT NULL`)
+   - `colorIndex` (`INTEGER NOT NULL DEFAULT 0`)
+5. **`flashcards`**
+   - `id` (`INTEGER PRIMARY KEY AUTOINCREMENT`)
+   - `collectionId` (`INTEGER NOT NULL`)
+   - `question` (`TEXT NOT NULL`)
+   - `answer` (`TEXT NOT NULL`)
+   - `isMastered` (`INTEGER NOT NULL DEFAULT 0`)
 
 ## Cara Menjalankan Project
 1. Pastikan Flutter SDK sudah terpasang (`flutter --version`).

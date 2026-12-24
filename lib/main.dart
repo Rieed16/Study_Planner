@@ -3,6 +3,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 
 import 'pages/main_navigation_page.dart';
+import 'state/flashcard_state.dart';
 import 'state/study_state.dart';
 import 'state/theme_state.dart';
 import 'storage/settings_storage.dart';
@@ -53,6 +54,9 @@ class StudyPlannerApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<StudyState>(
           create: (_) => StudyState(initialCourse: initialLastCourse)..initialize(),
+        ),
+        ChangeNotifierProvider<FlashcardState>(
+          create: (_) => FlashcardState()..load(),
         ),
       ],
       child: Selector<ThemeState, ThemeMode>(

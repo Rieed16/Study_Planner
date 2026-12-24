@@ -4,9 +4,10 @@ import 'dashboard_page.dart';
 import 'notes_page.dart';
 import 'schedule_page.dart';
 import 'settings_page.dart';
+import 'study_hub_page.dart';
 import 'tasks_page.dart';
 
-/// Halaman navigasi utama menggunakan BottomNavigationBar (5 tab).
+/// Halaman navigasi utama menggunakan BottomNavigationBar (6 tab).
 class MainNavigationPage extends StatefulWidget {
   const MainNavigationPage({super.key});
 
@@ -22,6 +23,7 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
     NotesPage(),
     SchedulePage(),
     TasksPage(),
+    StudyHubPage(),
     SettingsPage(),
   ];
 
@@ -30,11 +32,19 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
     return Scaffold(
       body: IndexedStack(
         index: _currentIndex,
-        children: _pages,
+        // HeroMode mencegah FAB dari tab tersembunyi bentrok saat pindah halaman.
+        children: [
+          for (var i = 0; i < _pages.length; i++)
+            HeroMode(enabled: i == _currentIndex, child: _pages[i]),
+        ],
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: (index) => setState(() => _currentIndex = index),
+        // Font sedikit lebih kecil agar 6 label muat di layar sempit.
+        selectedLabelStyle:
+            const TextStyle(fontWeight: FontWeight.w600, fontSize: 10.5),
+        unselectedLabelStyle: const TextStyle(fontSize: 10.5),
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.dashboard_outlined),
@@ -55,6 +65,11 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
             icon: Icon(Icons.check_circle_outline),
             activeIcon: Icon(Icons.check_circle_rounded),
             label: 'Tugas',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.school_outlined),
+            activeIcon: Icon(Icons.school_rounded),
+            label: 'Belajar',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.settings_outlined),
