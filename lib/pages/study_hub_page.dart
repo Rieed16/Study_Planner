@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../state/flashcard_state.dart';
+import '../state/pomodoro_state.dart';
+import '../state/study_state.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/flashcard_common.dart';
 import 'flashcard_collections_page.dart';
 import 'flashcard_study_page.dart';
+import 'notes_page.dart';
+import 'pomodoro_page.dart';
 
-/// Halaman "Belajar": wadah fitur-fitur belajar. Saat ini berisi Flashcard.
+/// Halaman "Belajar": wadah fitur-fitur belajar. Berisi Catatan, Flashcard, dan Pomodoro.
 class StudyHubPage extends StatelessWidget {
   const StudyHubPage({super.key});
 
@@ -19,6 +23,12 @@ class StudyHubPage extends StatelessWidget {
     final palette = StudyPalette.of(context);
     final total = state.totalCards;
     final mastered = state.masteredCards;
+    final noteCount = context.select<StudyState, int>((s) => s.allNotes.length);
+    final pomodoro = context.select<PomodoroState, String>(
+      (p) => p.hasStarted
+          ? '${p.phase.label} • ${p.timeLabel}${p.isRunning ? '' : ' (jeda)'}'
+          : '${p.todaySessions} sesi fokus hari ini',
+    );
 
     // Koleksi yang masih punya kartu belum hafal.
     final pending = [
@@ -74,6 +84,19 @@ class StudyHubPage extends StatelessWidget {
           EntranceAnimation(
             index: 1,
             child: _FeatureCard(
+              icon: Icons.auto_stories_rounded,
+              title: 'Catatan Kuliah',
+              subtitle: '$noteCount catatan',
+              color: AppColors.pastelYellow,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const NotesPage()),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          EntranceAnimation(
+            index: 2,
+            child: _FeatureCard(
               icon: Icons.style_rounded,
               title: 'Flashcard',
               subtitle: '${state.collections.length} koleksi • $total kartu',
@@ -85,13 +108,28 @@ class StudyHubPage extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 10),
+          EntranceAnimation(
+            index: 3,
+            child: _FeatureCard(
+              icon: Icons.timer_rounded,
+              title: 'Pomodoro',
+              subtitle: pomodoro,
+              color: AppColors.pastelPink,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PomodoroPage(),
+                ),
+              ),
+            ),
+          ),
           if (pending.isNotEmpty) ...[
             const SizedBox(height: 22),
             Text('Lanjutkan Belajar', style: theme.textTheme.titleMedium),
             const SizedBox(height: 10),
             for (var i = 0; i < pending.length && i < 3; i++) ...[
               EntranceAnimation(
-                index: i + 2,
+                index: i + 4,
                 child: Card(
                   clipBehavior: Clip.antiAlias,
                   child: ListTile(
