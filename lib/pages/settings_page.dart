@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../state/flashcard_state.dart';
+import '../state/pomodoro_state.dart';
 import '../state/study_state.dart';
 import '../state/theme_state.dart';
 import '../theme/app_colors.dart';
@@ -127,6 +128,8 @@ class SettingsPage extends StatelessWidget {
     await context.read<StudyState>().resetLocalCache();
     if (!context.mounted) return;
     await context.read<FlashcardState>().load();
+    if (!context.mounted) return;
+    await context.read<PomodoroState>().clearAll();
 
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

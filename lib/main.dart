@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'pages/main_navigation_page.dart';
 import 'state/flashcard_state.dart';
+import 'state/pomodoro_state.dart';
 import 'state/study_state.dart';
 import 'state/theme_state.dart';
 import 'storage/settings_storage.dart';
@@ -57,6 +58,9 @@ class StudyPlannerApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<FlashcardState>(
           create: (_) => FlashcardState()..load(),
+        ),
+        ChangeNotifierProvider<PomodoroState>(
+          create: (_) => PomodoroState()..load(),
         ),
       ],
       child: Selector<ThemeState, ThemeMode>(
