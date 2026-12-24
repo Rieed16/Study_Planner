@@ -338,8 +338,11 @@ class DatabaseHelper {
     final batch = db.batch();
     for (final task in tasks) {
       final local = task.id != null ? existingById[task.id!] : null;
-      // Pertahankan status isDone lokal jika sudah ditandai pengguna
-      final merged = local != null ? task.copyWith(isDone: local.isDone) : task;
+      // Pertahankan status isDone dan tenggat lokal. Tenggat dari API hanya
+      // simulasi, jadi tanpa ini countdown akan mulai ulang setiap sinkron.
+      final merged = local != null
+          ? task.copyWith(isDone: local.isDone, dueDate: local.dueDate)
+          : task;
       batch.insert(
         tableTasks,
         merged.toMap(),

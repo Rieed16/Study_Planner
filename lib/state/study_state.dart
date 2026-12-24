@@ -64,7 +64,8 @@ class StudyState extends ChangeNotifier {
     final todayName = _indonesianDayName(DateTime.now().weekday);
     return _schedules
         .where((s) => s.day.toLowerCase() == todayName.toLowerCase())
-        .toList();
+        .toList()
+      ..sort((a, b) => a.startMinutes.compareTo(b.startMinutes));
   }
 
   String get todayDayName => _indonesianDayName(DateTime.now().weekday);

@@ -54,6 +54,14 @@ class ScheduleModel {
     };
   }
 
+  /// Jam mulai dalam menit sejak 00:00, untuk mengurutkan jadwal.
+  /// Jam yang tidak terbaca ditaruh paling akhir.
+  int get startMinutes {
+    final match = RegExp(r'(\d{1,2})[:.](\d{2})').firstMatch(time);
+    if (match == null) return 24 * 60;
+    return int.parse(match.group(1)!) * 60 + int.parse(match.group(2)!);
+  }
+
   ScheduleModel copyWith({
     int? id,
     String? course,

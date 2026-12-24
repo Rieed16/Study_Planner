@@ -18,6 +18,7 @@ class _CreateTaskPageState extends State<CreateTaskPage> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   DateTime _selectedDueDate = DateTime.now().add(const Duration(days: 2));
+  TimeOfDay _selectedDueTime = const TimeOfDay(hour: 23, minute: 59);
   bool _isSubmitting = false;
 
   @override
@@ -39,13 +40,29 @@ class _CreateTaskPageState extends State<CreateTaskPage> {
     }
   }
 
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _selectedDueTime,
+    );
+    if (picked != null) {
+      setState(() => _selectedDueTime = picked);
+    }
+  }
+
   Future<void> _submitTask() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSubmitting = true);
 
     final newTask = TaskModel(
       title: _titleController.text.trim(),
-      dueDate: _selectedDueDate,
+      dueDate: DateTime(
+        _selectedDueDate.year,
+        _selectedDueDate.month,
+        _selectedDueDate.day,
+        _selectedDueTime.hour,
+        _selectedDueTime.minute,
+      ),
       isDone: false,
     );
 
@@ -119,10 +136,22 @@ class _CreateTaskPageState extends State<CreateTaskPage> {
               onTap: _pickDate,
               child: InputDecorator(
                 decoration: const InputDecoration(
-                  labelText: 'Tenggat Waktu',
+                  labelText: 'Tanggal Tenggat',
                   suffixIcon: Icon(Icons.calendar_month_rounded),
                 ),
                 child: Text(dateText),
+              ),
+            ),
+            const SizedBox(height: 16),
+            InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: _pickTime,
+              child: InputDecorator(
+                decoration: const InputDecoration(
+                  labelText: 'Jam Tenggat',
+                  suffixIcon: Icon(Icons.access_time_rounded),
+                ),
+                child: Text(_selectedDueTime.format(context)),
               ),
             ),
             const SizedBox(height: 24),

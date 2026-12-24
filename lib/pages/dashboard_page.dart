@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../state/study_state.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_gradients.dart';
 
 /// Halaman Dashboard: ringkasan jadwal hari ini & tugas mendekati tenggat.
 class DashboardPage extends StatelessWidget {
@@ -24,7 +25,7 @@ class DashboardPage extends StatelessWidget {
           IconButton(
             tooltip: 'Sinkronkan Tugas',
             onPressed: () => context.read<StudyState>().refreshTasks(),
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(Icons.sync_rounded),
           ),
         ],
       ),
@@ -37,7 +38,7 @@ class DashboardPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: AppColors.pastelBlue,
+                gradient: AppGradients.hero,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Column(
@@ -72,8 +73,8 @@ class DashboardPage extends StatelessWidget {
                   child: _StatCard(
                     label: 'Catatan',
                     value: '${studyState.allNotes.length}',
-                    color: AppColors.pastelPink,
-                    icon: Icons.note_alt_rounded,
+                    gradient: AppGradients.pink,
+                    icon: Icons.auto_stories_rounded,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -81,8 +82,8 @@ class DashboardPage extends StatelessWidget {
                   child: _StatCard(
                     label: 'Jadwal Hari Ini',
                     value: '${todaySchedules.length}',
-                    color: AppColors.pastelCyan,
-                    icon: Icons.schedule_rounded,
+                    gradient: AppGradients.cyan,
+                    icon: Icons.event_note_rounded,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -90,8 +91,8 @@ class DashboardPage extends StatelessWidget {
                   child: _StatCard(
                     label: 'Tugas Aktif',
                     value: '${studyState.pendingTasksCount}',
-                    color: AppColors.pastelYellow,
-                    icon: Icons.assignment_late_rounded,
+                    gradient: AppGradients.yellow,
+                    icon: Icons.rocket_launch_rounded,
                   ),
                 ),
               ],
@@ -108,12 +109,12 @@ class DashboardPage extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.pastelCyan.withValues(alpha: 0.45),
+                  gradient: AppGradients.cyan,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Row(
                   children: [
-                    Icon(Icons.event_available, color: AppColors.textDark),
+                    Icon(Icons.weekend_rounded, color: AppColors.textDark),
                     SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -130,13 +131,13 @@ class DashboardPage extends StatelessWidget {
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.pastelCyan,
+                    gradient: AppGradients.cyan,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Row(
                     children: [
                       const Icon(
-                        Icons.class_rounded,
+                        Icons.menu_book_rounded,
                         color: AppColors.textDark,
                         size: 28,
                       ),
@@ -180,12 +181,12 @@ class DashboardPage extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.pastelYellow,
+                  gradient: AppGradients.yellow,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Row(
                   children: [
-                    Icon(Icons.check_circle_outline, color: AppColors.textDark),
+                    Icon(Icons.celebration_rounded, color: AppColors.textDark),
                     SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -202,13 +203,13 @@ class DashboardPage extends StatelessWidget {
                       margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppColors.pastelCoral,
+                        gradient: AppGradients.coral,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Row(
                         children: [
                           const Icon(
-                            Icons.warning_amber_rounded,
+                            Icons.local_fire_department_rounded,
                             color: AppColors.textDark,
                           ),
                           const SizedBox(width: 12),
@@ -239,6 +240,7 @@ class DashboardPage extends StatelessWidget {
                           Checkbox(
                             value: task.isDone,
                             activeColor: AppColors.textDark,
+                            shape: const CircleBorder(),
                             onChanged: (_) => context
                                 .read<StudyState>()
                                 .toggleTaskStatus(task),
@@ -258,13 +260,13 @@ class _StatCard extends StatelessWidget {
   const _StatCard({
     required this.label,
     required this.value,
-    required this.color,
+    required this.gradient,
     required this.icon,
   });
 
   final String label;
   final String value;
-  final Color color;
+  final Gradient gradient;
   final IconData icon;
 
   @override
@@ -272,7 +274,7 @@ class _StatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       decoration: BoxDecoration(
-        color: color,
+        gradient: gradient,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(

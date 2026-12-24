@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -5,6 +7,8 @@ import 'package:provider/provider.dart';
 import '../models/task_model.dart';
 import '../state/study_state.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_gradients.dart';
+import '../widgets/task_calendar.dart';
 import 'create_task_page.dart';
 
 /// Halaman daftar tugas dari REST API / SQLite dengan FutureBuilder.
@@ -106,41 +110,7 @@ class TasksPage extends StatelessWidget {
                     ? studyState.tasks
                     : (snapshot.data ?? []);
 
-                if (tasks.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.assignment_turned_in_outlined,
-                              size: 48),
-                          const SizedBox(height: 12),
-                          const Text('Belum ada tugas kuliah saat ini.'),
-                          const SizedBox(height: 14),
-                          FilledButton(
-                            onPressed: () =>
-                                context.read<StudyState>().refreshTasks(),
-                            child: const Text('Sinkronkan'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-
-                return RefreshIndicator(
-                  onRefresh: () => context.read<StudyState>().refreshTasks(),
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
-                    itemCount: tasks.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      final task = tasks[index];
-                      return _TaskTile(task: task);
-                    },
-                  ),
-                );
+                return _TaskBoard(tasks: tasks);
               },
             ),
           ),
@@ -159,31 +129,172 @@ class TasksPage extends StatelessWidget {
   }
 }
 
+/// Kalender, pilihan Aktif/Selesai, dan daftar tugas.
+class _TaskBoard extends StatefulWidget {
+  const _TaskBoard({required this.tasks});
+
+  final List<TaskModel> tasks;
+
+  @override
+  State<_TaskBoard> createState() => _TaskBoardState();
+}
+
+class _TaskBoardState extends State<_TaskBoard> {
+  DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
+  DateTime? _selectedDay;
+  bool _showDone = false;
+  late final Timer _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    // Perbarui countdown secara berkala.
+    _timer = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => setState(() {}),
+    );
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final selected = _selectedDay;
+    final inRange = [
+      for (final task in widget.tasks)
+        if (selected == null || DateUtils.isSameDay(task.deadline, selected))
+          task,
+    ];
+    final active = inRange.where((t) => !t.isDone).toList()
+      ..sort((a, b) => a.deadline.compareTo(b.deadline));
+    final done = inRange.where((t) => t.isDone).toList()
+      ..sort((a, b) => b.deadline.compareTo(a.deadline));
+    final visible = _showDone ? done : active;
+
+    return RefreshIndicator(
+      onRefresh: () => context.read<StudyState>().refreshTasks(),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+        children: [
+          TaskCalendar(
+            month: _month,
+            selectedDay: selected,
+            tasks: widget.tasks,
+            onMonthChanged: (month) => setState(() => _month = month),
+            // Ketuk tanggal yang sama untuk menampilkan semua tugas lagi.
+            onDaySelected: (day) => setState(() {
+              _selectedDay = DateUtils.isSameDay(day, selected) ? null : day;
+            }),
+          ),
+          const SizedBox(height: 16),
+          SegmentedButton<bool>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: false,
+                icon: const Icon(Icons.pending_actions_rounded),
+                label: Text('Aktif (${active.length})'),
+              ),
+              ButtonSegment(
+                value: true,
+                icon: const Icon(Icons.task_alt_rounded),
+                label: Text('Selesai (${done.length})'),
+              ),
+            ],
+            selected: {_showDone},
+            onSelectionChanged: (value) =>
+                setState(() => _showDone = value.first),
+          ),
+          const SizedBox(height: 12),
+          if (selected != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: InputChip(
+                label: Text(
+                  DateFormat('EEEE, d MMMM', 'id_ID').format(selected),
+                ),
+                onDeleted: () => setState(() => _selectedDay = null),
+              ),
+            ),
+          if (visible.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                _showDone
+                    ? 'Belum ada tugas yang selesai.'
+                    : 'Tidak ada tugas aktif.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium,
+              ),
+            )
+          else
+            for (final task in visible)
+              _TaskTile(key: ValueKey(task.id), task: task),
+        ],
+      ),
+    );
+  }
+}
+
 class _TaskTile extends StatelessWidget {
-  const _TaskTile({required this.task});
+  const _TaskTile({super.key, required this.task});
 
   final TaskModel task;
+
+  Future<void> _toggle(BuildContext context) async {
+    final state = context.read<StudyState>();
+    final messenger = ScaffoldMessenger.of(context);
+    final updated = task.copyWith(isDone: !task.isDone);
+    await state.toggleTaskStatus(task);
+
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          persist: false,
+          content: Text(
+            updated.isDone
+                ? 'Tugas dipindahkan ke Selesai.'
+                : 'Tugas dikembalikan ke Aktif.',
+          ),
+          action: SnackBarAction(
+            label: 'Urungkan',
+            onPressed: () => state.toggleTaskStatus(updated),
+          ),
+        ),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {
     final isUrgent = task.isApproachingDeadline;
-    final cardColor = task.isDone
-        ? AppColors.pastelCyan.withValues(alpha: 0.45)
-        : (isUrgent ? AppColors.pastelCoral : AppColors.pastelYellow);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(4, 10, 4, 10),
       decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(14),
+        gradient: task.isDone
+            ? AppGradients.cyan
+            : (isUrgent ? AppGradients.coral : AppGradients.yellow),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
-          Checkbox(
-            value: task.isDone,
-            activeColor: AppColors.textDark,
-            onChanged: (_) =>
-                context.read<StudyState>().toggleTaskStatus(task),
+          IconButton(
+            tooltip: task.isDone ? 'Tandai belum selesai' : 'Tandai selesai',
+            onPressed: () => _toggle(context),
+            icon: Icon(
+              task.isDone
+                  ? Icons.verified_rounded
+                  : Icons.radio_button_unchecked_rounded,
+              color: AppColors.textDark,
+            ),
           ),
           Expanded(
             child: Column(
@@ -193,7 +304,7 @@ class _TaskTile extends StatelessWidget {
                   task.title,
                   style: TextStyle(
                     color: AppColors.textDark,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     fontSize: 15,
                     decoration: task.isDone
                         ? TextDecoration.lineThrough
@@ -201,38 +312,48 @@ class _TaskTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Wrap(
-                  spacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      'Tenggat: ${DateFormat('d MMM yyyy', 'id_ID').format(task.dueDate)}',
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 12,
-                      ),
+                Text(
+                  DateFormat('d MMM yyyy, HH:mm', 'id_ID')
+                      .format(task.deadline),
+                  style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 12,
+                  ),
+                ),
+                if (!task.isDone) ...[
+                  const SizedBox(height: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
                     ),
-                    if (isUrgent)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
+                    decoration: BoxDecoration(
+                      color: AppColors.lightSurface.withValues(alpha: 0.8),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.hourglass_bottom_rounded,
+                          size: 14,
+                          color: AppColors.textDark,
                         ),
-                        decoration: BoxDecoration(
-                          color: AppColors.lightSurface.withValues(alpha: 0.8),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Text(
-                          'Mendesak',
-                          style: TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            task.countdownLabel(DateTime.now()),
+                            style: const TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
-                ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

@@ -71,6 +71,24 @@ class TaskModel {
     return diff.inDays <= 2;
   }
 
+  /// Tenggat efektif. Tugas yang hanya punya tanggal (jam 00:00) dianggap
+  /// berakhir pukul 23:59 di hari tersebut.
+  DateTime get deadline => dueDate.hour == 0 && dueDate.minute == 0
+      ? DateTime(dueDate.year, dueDate.month, dueDate.day, 23, 59)
+      : dueDate;
+
+  /// Hitung mundur dalam hari dan jam.
+  String countdownLabel(DateTime now) {
+    final diff = deadline.difference(now);
+    final late = diff.isNegative;
+    final totalHours = diff.abs().inHours;
+    if (totalHours == 0) {
+      return late ? 'Baru saja lewat' : 'Kurang dari 1 jam lagi';
+    }
+    final time = '${totalHours ~/ 24} hari ${totalHours % 24} jam';
+    return late ? 'Terlambat $time' : '$time lagi';
+  }
+
   TaskModel copyWith({
     int? id,
     String? title,
