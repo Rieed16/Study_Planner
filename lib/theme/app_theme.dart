@@ -3,10 +3,10 @@ import 'app_colors.dart';
 
 /// Pilihan preset tema aplikasi.
 enum AppThemePreset {
+  pastel('pastel', 'Pastel Soft', 'Ceria & lembut'),
   cozy('cozy', 'Cozy Study', 'Hangat & tenang'),
   forest('forest', 'Forest Calm', 'Sejuk hijau daun'),
-  ocean('ocean', 'Ocean Mist', 'Fokus & jernih'),
-  pastel('pastel', 'Pastel Soft', 'Ceria & lembut');
+  ocean('ocean', 'Ocean Mist', 'Fokus & jernih');
 
   const AppThemePreset(this.storageKey, this.label, this.tagline);
 
@@ -17,7 +17,7 @@ enum AppThemePreset {
   static AppThemePreset fromKey(String? key) {
     return AppThemePreset.values.firstWhere(
       (preset) => preset.storageKey == key,
-      orElse: () => AppThemePreset.cozy,
+      orElse: () => AppThemePreset.pastel,
     );
   }
 }

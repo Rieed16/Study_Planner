@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
@@ -50,16 +52,18 @@ class AccountState extends ChangeNotifier {
 
   /// Memulihkan sesi pengguna yang sedang aktif dan memperbarui token FCM.
   Future<void> restoreSession() async {
-    final current = _authService.currentUser;
+    final current =
+        _authService.currentUser ?? await _authService.authStateChanges().first;
     _user = current;
+    notifyListeners();
     if (current != null) {
       await _loadProfileAndSyncToken(
         userUid: current.uid,
         userEmail: current.email ?? '',
         name: current.displayName,
       );
+      notifyListeners();
     }
-    notifyListeners();
   }
 
   Future<bool> signIn({
@@ -76,10 +80,13 @@ class AccountState extends ChangeNotifier {
       );
       _user = credential.user;
       if (_user != null) {
-        await _loadProfileAndSyncToken(
-          userUid: _user!.uid,
-          userEmail: _user!.email ?? email.trim(),
-          name: _user!.displayName,
+        // Sinkronisasi profil & token FCM dijalankan di latar belakang agar login terasa instan.
+        unawaited(
+          _loadProfileAndSyncToken(
+            userUid: _user!.uid,
+            userEmail: _user!.email ?? email.trim(),
+            name: _user!.displayName,
+          ),
         );
       } else {
         // Mendukung fake/mock dalam unit test yang tidak mengembalikan User asli.
@@ -169,12 +176,20 @@ class AccountState extends ChangeNotifier {
     _setLoading(false);
   }
 
-  Future<void> syncFcmToken() async {
-    final currentUid = uid;
-    if (currentUid == null) return;
-    final token = await _messagingService.getToken();
-    if (token != null && token.isNotEmpty) {
-      await _profileService.updateFcmToken(currentUid, token);
+  Future<void> syncFcmToken({String? token}) async {
+    final currentUid = uid ?? _authService.currentUser?.uid;
+    if (currentUid == null) {
+      debugPrint('Sinkronisasi FCM token dilewati: user belum login.');
+      return;
+    }
+    try {
+      final resolvedToken = token ?? await _messagingService.getToken();
+      if (resolvedToken != null && resolvedToken.isNotEmpty) {
+        await _profileService.updateFcmToken(currentUid, resolvedToken);
+        debugPrint('FCM token tersinkron ke Firestore ($currentUid).');
+      }
+    } catch (e) {
+      debugPrint('Gagal sinkronisasi FCM token ke Firestore: $e');
     }
   }
 
@@ -191,6 +206,7 @@ class AccountState extends ChangeNotifier {
         displayName: name,
         fcmToken: token,
       );
+      debugPrint('Profil & FCM token tersinkron ke Firestore ($userUid).');
       _profile = await _profileService.getProfile(userUid);
     } catch (e) {
       debugPrint('Gagal sinkronisasi profil/FCM token: $e');

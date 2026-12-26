@@ -148,7 +148,7 @@ class _CreateTaskPageState extends State<CreateTaskPage> {
             ),
             const SizedBox(height: 16),
             InkWell(
-              key: const Key('task_date_picker'),
+              key: const Key('task_time_picker'),
               borderRadius: BorderRadius.circular(12),
               onTap: _pickTime,
               child: InputDecorator(

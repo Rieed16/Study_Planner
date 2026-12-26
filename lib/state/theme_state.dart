@@ -8,7 +8,7 @@ class ThemeState extends ChangeNotifier {
     required SettingsStorage storage,
     required bool initialDarkMode,
     required String initialLastCourse,
-    AppThemePreset initialPreset = AppThemePreset.cozy,
+    AppThemePreset initialPreset = AppThemePreset.pastel,
   })  : _storage = storage, // ignore: prefer_initializing_formals
         _isDarkMode = initialDarkMode,
         _lastCourse = initialLastCourse,
@@ -53,7 +53,7 @@ class ThemeState extends ChangeNotifier {
     await _storage.clearAll();
     _isDarkMode = false;
     _lastCourse = 'Semua';
-    _themePreset = AppThemePreset.cozy;
+    _themePreset = AppThemePreset.pastel;
     notifyListeners();
   }
 }

@@ -46,7 +46,7 @@ void main() {
     );
 
     expect(find.text('budi@kampus.ac.id'), findsOneWidget);
-    expect(themeState.themePreset, AppThemePreset.cozy);
+    expect(themeState.themePreset, AppThemePreset.pastel);
 
     await tester.tap(find.byKey(const Key('theme_preset_forest')));
     await tester.pumpAndSettle();

@@ -38,7 +38,7 @@ class SettingsStorage {
   }
 
   Future<String> getThemePreset() async {
-    return (await _prefs.getString(_keyThemePreset)) ?? 'cozy';
+    return (await _prefs.getString(_keyThemePreset)) ?? 'pastel';
   }
 
   Future<void> setThemePreset(String preset) async {

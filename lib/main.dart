@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
@@ -19,27 +22,31 @@ final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('id_ID');
-
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
 
   final settingsStorage = SettingsStorage();
-  final isDarkMode = await settingsStorage.getIsDarkMode();
-  final lastCourse = await settingsStorage.getLastCourse();
-  final presetKey = await settingsStorage.getThemePreset();
-  final initialPreset = AppThemePreset.fromKey(presetKey);
+
+  // Jalankan inisialisasi lokal & Firebase secara paralel agar splash tidak tertahan.
+  final results = await Future.wait<dynamic>([
+    initializeDateFormatting('id_ID'),
+    Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    ),
+    settingsStorage.getIsDarkMode(),
+    settingsStorage.getLastCourse(),
+    settingsStorage.getThemePreset(),
+  ]);
+
+  // Daftarkan handler FCM untuk kondisi background & terminated.
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+
+  final isDarkMode = results[2] as bool;
+  final lastCourse = results[3] as String;
+  final initialPreset = AppThemePreset.fromKey(results[4] as String);
 
   final accountState = AccountState();
-  await accountState.restoreSession();
-
   final messagingService = MessagingService();
-  await messagingService.initialize(
-    scaffoldMessengerKey,
-    onTokenRefresh: (_) => accountState.syncFcmToken(),
-  );
 
+  // Tampilkan UI segera tanpa menunggu jaringan (Firestore / FCM token).
   runApp(
     StudyPlannerApp(
       settingsStorage: settingsStorage,
@@ -47,6 +54,16 @@ Future<void> main() async {
       initialLastCourse: lastCourse,
       initialPreset: initialPreset,
       accountState: accountState,
+    ),
+  );
+
+  // Sinkronisasi sesi, profil, & FCM berjalan di latar belakang setelah frame pertama.
+  unawaited(accountState.restoreSession());
+  unawaited(
+    messagingService.initialize(
+      scaffoldMessengerKey,
+      onTokenReady: (token) => accountState.syncFcmToken(token: token),
+      onTokenRefresh: (token) => accountState.syncFcmToken(token: token),
     ),
   );
 }
@@ -57,7 +74,7 @@ class StudyPlannerApp extends StatelessWidget {
     required this.settingsStorage,
     required this.initialDarkMode,
     required this.initialLastCourse,
-    this.initialPreset = AppThemePreset.cozy,
+    this.initialPreset = AppThemePreset.pastel,
     this.accountState,
   });
 

@@ -157,7 +157,7 @@ class FakeMessagingService extends MessagingService {
 class FakeSettingsStorage extends SettingsStorage {
   bool darkMode = false;
   String lastCourse = 'Semua';
-  String themePreset = 'cozy';
+  String themePreset = 'pastel';
 
   @override
   Future<bool> getIsDarkMode() async => darkMode;
@@ -187,7 +187,7 @@ class FakeSettingsStorage extends SettingsStorage {
   Future<void> clearAll() async {
     darkMode = false;
     lastCourse = 'Semua';
-    themePreset = 'cozy';
+    themePreset = 'pastel';
   }
 }
 

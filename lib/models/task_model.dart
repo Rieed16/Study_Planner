@@ -12,25 +12,33 @@ class TaskModel {
     this.isDone = false,
   });
 
-  /// Mengonversi JSON dari REST API (mendukung format JSONPlaceholder /todos).
+  /// Mengonversi JSON dari REST API (mendukung id int maupun String dari MockAPI).
   factory TaskModel.fromJson(Map<String, dynamic> json) {
-    final parsedId = json['id'] as int?;
+    final rawId = json['id'];
+    final int? parsedId = rawId is int
+        ? rawId
+        : (rawId != null ? int.tryParse(rawId.toString()) : null);
+
     final rawDueDate = json['dueDate'];
     final DateTime dueDate;
     if (rawDueDate != null && rawDueDate.toString().isNotEmpty) {
       dueDate = DateTime.tryParse(rawDueDate.toString()) ??
           DateTime.now().add(const Duration(days: 2));
     } else {
-      // Simulasi tenggat waktu untuk data JSONPlaceholder /todos
       final offsetDays = ((parsedId ?? 1) % 5) + 1;
       dueDate = DateTime.now().add(Duration(days: offsetDays));
     }
 
+    final rawDone = json['isDone'] ?? json['completed'] ?? false;
+    final bool isDone = rawDone is bool
+        ? rawDone
+        : rawDone.toString().toLowerCase() == 'true' || rawDone == 1;
+
     return TaskModel(
       id: parsedId,
-      title: json['title'] as String? ?? '',
+      title: json['title']?.toString() ?? '',
       dueDate: dueDate,
-      isDone: (json['isDone'] ?? json['completed'] ?? false) as bool,
+      isDone: isDone,
     );
   }
 

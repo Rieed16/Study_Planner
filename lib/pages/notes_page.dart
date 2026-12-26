@@ -1,105 +1,215 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/note_model.dart';
+import '../services/note_service.dart';
+import '../state/account_state.dart';
 import '../state/study_state.dart';
 import '../state/theme_state.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_drawer.dart';
 import 'note_detail_page.dart';
 
-/// Halaman daftar catatan kuliah dengan filter per mata kuliah.
-class NotesPage extends StatelessWidget {
+/// Halaman daftar catatan kuliah dengan sinkronisasi realtime Cloud Firestore
+/// (StreamBuilder) dan fallback offline SQLite.
+class NotesPage extends StatefulWidget {
   const NotesPage({super.key});
+
+  @override
+  State<NotesPage> createState() => _NotesPageState();
+}
+
+class _NotesPageState extends State<NotesPage> {
+  final NoteService _noteService = NoteService();
 
   @override
   Widget build(BuildContext context) {
     final palette = StudyPalette.of(context);
+    final uid = context.select<AccountState, String?>((s) => s.uid);
+    final studyState = context.watch<StudyState>();
+
     return Scaffold(
       drawer: const AppDrawer(),
       appBar: AppBar(
-        // Tampilkan tombol kembali jika halaman ini dibuka dari halaman lain.
         leading: Navigator.of(context).canPop() ? const BackButton() : null,
         title: const Text('Catatan Kuliah'),
       ),
-      body: Consumer<StudyState>(
-        builder: (context, studyState, _) {
-          final courses = studyState.availableCourses;
-          final notes = studyState.notes;
+      body: uid != null
+          ? StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+              stream: _noteService.notesStream(uid),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting &&
+                    !snapshot.hasData) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                }
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Filter Chip Mata Kuliah
-              SizedBox(
-                height: 56,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  itemCount: courses.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final course = courses[index];
-                    final isSelected = studyState.selectedCourse == course;
-                    return ChoiceChip(
-                      label: Text(
-                        course,
-                        style: TextStyle(
-                          color: isSelected
-                              ? palette.cardText
-                              : Theme.of(context).textTheme.bodyLarge?.color,
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
-                        ),
-                      ),
-                      selected: isSelected,
-                      selectedColor: palette.chipSelected,
-                      onSelected: (_) {
-                        context.read<StudyState>().setCourseFilter(course);
-                        context.read<ThemeState>().setLastCourse(course);
-                      },
-                    );
-                  },
-                ),
-              ),
+                // Fallback offline-first ke SQLite jika stream Firestore bermasalah.
+                if (snapshot.hasError) {
+                  return _buildNotesBody(
+                    context: context,
+                    palette: palette,
+                    studyState: studyState,
+                    entries: [
+                      for (final n in studyState.notes) (note: n, docId: null),
+                    ],
+                    courses: studyState.availableCourses,
+                    statusBanner:
+                        'Offline — Menampilkan catatan tersimpan secara lokal.',
+                  );
+                }
 
-              // Daftar Catatan
-              Expanded(
-                child: notes.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Text(
-                            'Belum ada catatan untuk mata kuliah "${studyState.selectedCourse}".',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                        ),
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
-                        itemCount: notes.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final note = notes[index];
-                          return _NoteCard(note: note);
-                        },
-                      ),
-              ),
-            ],
-          );
-        },
-      ),
+                final docs = snapshot.data?.docs ?? [];
+                final allCloudEntries = [
+                  for (final doc in docs)
+                    (note: NoteModel.fromJson(doc.data()), docId: doc.id),
+                ];
+
+                // Kumpulkan daftar mata kuliah dari cloud + jadwal lokal.
+                final courseSet = <String>{'Semua'};
+                for (final entry in allCloudEntries) {
+                  if (entry.note.course.trim().isNotEmpty) {
+                    courseSet.add(entry.note.course.trim());
+                  }
+                }
+                for (final c in studyState.availableCourses) {
+                  courseSet.add(c);
+                }
+
+                final selectedCourse = studyState.selectedCourse;
+                final filteredEntries = selectedCourse == 'Semua'
+                    ? allCloudEntries
+                    : allCloudEntries
+                        .where(
+                          (e) =>
+                              e.note.course.toLowerCase() ==
+                              selectedCourse.toLowerCase(),
+                        )
+                        .toList();
+
+                return _buildNotesBody(
+                  context: context,
+                  palette: palette,
+                  studyState: studyState,
+                  entries: filteredEntries,
+                  courses: courseSet.toList(),
+                );
+              },
+            )
+          : _buildNotesBody(
+              context: context,
+              palette: palette,
+              studyState: studyState,
+              entries: [
+                for (final n in studyState.notes) (note: n, docId: null),
+              ],
+              courses: studyState.availableCourses,
+            ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showAddNoteDialog(context),
+        onPressed: () => _showAddNoteDialog(context, uid),
         icon: const Icon(Icons.add),
         label: const Text('Catatan'),
       ),
     );
   }
 
-  Future<void> _showAddNoteDialog(BuildContext context) async {
+  Widget _buildNotesBody({
+    required BuildContext context,
+    required StudyPalette palette,
+    required StudyState studyState,
+    required List<({NoteModel note, String? docId})> entries,
+    required List<String> courses,
+    String? statusBanner,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (statusBanner != null)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            color: palette.taskCard,
+            child: Row(
+              children: [
+                Icon(Icons.cloud_off_rounded, size: 16, color: palette.cardText),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    statusBanner,
+                    style: TextStyle(
+                      color: palette.cardText,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+        // Filter Chip Mata Kuliah
+        SizedBox(
+          height: 56,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            itemCount: courses.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (context, index) {
+              final course = courses[index];
+              final isSelected = studyState.selectedCourse == course;
+              return ChoiceChip(
+                label: Text(
+                  course,
+                  style: TextStyle(
+                    color: isSelected
+                        ? palette.cardText
+                        : Theme.of(context).textTheme.bodyLarge?.color,
+                    fontWeight:
+                        isSelected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+                selected: isSelected,
+                selectedColor: palette.chipSelected,
+                onSelected: (_) {
+                  context.read<StudyState>().setCourseFilter(course);
+                  context.read<ThemeState>().setLastCourse(course);
+                },
+              );
+            },
+          ),
+        ),
+
+        // Daftar Catatan
+        Expanded(
+          child: entries.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      'Belum ada catatan untuk mata kuliah "${studyState.selectedCourse}".',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                )
+              : ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
+                  itemCount: entries.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final entry = entries[index];
+                    return _NoteCard(note: entry.note, cloudDocId: entry.docId);
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _showAddNoteDialog(BuildContext context, String? uid) async {
     final titleController = TextEditingController();
     final contentController = TextEditingController();
     final courseController = TextEditingController(
@@ -108,6 +218,7 @@ class NotesPage extends StatelessWidget {
           : context.read<StudyState>().selectedCourse,
     );
     bool isImportant = false;
+    bool isSaving = false;
     final formKey = GlobalKey<FormState>();
 
     await showModalBottomSheet<void>(
@@ -178,20 +289,34 @@ class NotesPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       FilledButton(
-                        onPressed: () async {
-                          if (!formKey.currentState!.validate()) return;
-                          final newNote = NoteModel(
-                            title: titleController.text.trim(),
-                            content: contentController.text.trim(),
-                            course: courseController.text.trim(),
-                            isImportant: isImportant,
-                          );
-                          await context.read<StudyState>().addNote(newNote);
-                          if (sheetContext.mounted) {
-                            Navigator.of(sheetContext).pop();
-                          }
-                        },
-                        child: const Text('Simpan Catatan'),
+                        onPressed: isSaving
+                            ? null
+                            : () async {
+                                if (!formKey.currentState!.validate()) return;
+                                setModalState(() => isSaving = true);
+                                final newNote = NoteModel(
+                                  title: titleController.text.trim(),
+                                  content: contentController.text.trim(),
+                                  course: courseController.text.trim(),
+                                  isImportant: isImportant,
+                                );
+
+                                final studyState = context.read<StudyState>();
+                                if (uid != null) {
+                                  try {
+                                    await _noteService.addNote(uid, newNote);
+                                  } catch (_) {
+                                    await studyState.addNote(newNote);
+                                  }
+                                } else {
+                                  await studyState.addNote(newNote);
+                                }
+
+                                if (sheetContext.mounted) {
+                                  Navigator.of(sheetContext).pop();
+                                }
+                              },
+                        child: Text(isSaving ? 'Menyimpan...' : 'Simpan Catatan'),
                       ),
                     ],
                   ),
@@ -206,9 +331,10 @@ class NotesPage extends StatelessWidget {
 }
 
 class _NoteCard extends StatelessWidget {
-  const _NoteCard({required this.note});
+  const _NoteCard({required this.note, this.cloudDocId});
 
   final NoteModel note;
+  final String? cloudDocId;
 
   @override
   Widget build(BuildContext context) {
@@ -218,7 +344,10 @@ class _NoteCard extends StatelessWidget {
       onTap: () {
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => NoteDetailPage(note: note),
+            builder: (_) => NoteDetailPage(
+              note: note,
+              cloudDocId: cloudDocId,
+            ),
           ),
         );
       },

@@ -20,7 +20,6 @@ class _LoginPageState extends State<LoginPage> {
   final _passwordController = TextEditingController();
 
   bool _obscurePassword = true;
-  bool _isSendingReset = false;
   int _failedAttempts = 0;
   String _errorMessage = '';
 
@@ -89,33 +88,6 @@ class _LoginPageState extends State<LoginPage> {
     });
   }
 
-  Future<void> _handleForgotPassword() async {
-    final emailError = validateEmailInput(_emailController.text);
-    if (emailError != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(emailError)),
-      );
-      return;
-    }
-
-    final email = _emailController.text.trim();
-    setState(() => _isSendingReset = true);
-    final accountState = context.read<AccountState>();
-    final sent = await accountState.sendPasswordReset(email);
-    if (!mounted) return;
-    setState(() => _isSendingReset = false);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          sent
-              ? 'Tautan reset kata sandi telah dikirim ke $email.'
-              : (accountState.errorMessage ?? 'Gagal mengirim tautan reset.'),
-        ),
-      ),
-    );
-  }
-
   void _resetLogin() {
     _formKey.currentState?.reset();
     _emailController.clear();
@@ -152,15 +124,16 @@ class _LoginPageState extends State<LoginPage> {
                         Align(
                           alignment: Alignment.centerLeft,
                           child: Container(
-                            padding: const EdgeInsets.all(12),
+                            width: 64,
+                            height: 64,
+                            padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
                               color: primarySoft,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(16),
                             ),
-                            child: Icon(
-                              Icons.menu_book_rounded,
-                              size: 28,
-                              color: theme.colorScheme.primary,
+                            child: Image.asset(
+                              'assets/splash/logo.png',
+                              fit: BoxFit.contain,
                             ),
                           ),
                         ),
@@ -185,10 +158,7 @@ class _LoginPageState extends State<LoginPage> {
                             labelText: 'Email',
                             prefixIcon: Icon(Icons.email_outlined),
                           ),
-                          validator: (v) {
-                            // Simpan state field agar _handleForgotPassword dapat memvalidasi email saja.
-                            return validateEmailInput(v);
-                          },
+                          validator: validateEmailInput,
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
@@ -212,21 +182,7 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                           validator: validatePasswordInput,
                         ),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton(
-                            key: const Key('forgot_password_button'),
-                            onPressed: (isLoading || _isSendingReset)
-                                ? null
-                                : _handleForgotPassword,
-                            child: Text(
-                              _isSendingReset
-                                  ? 'Mengirim...'
-                                  : 'Lupa kata sandi?',
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 20),
                         FilledButton(
                           key: const Key('login_submit_button'),
                           onPressed: isLoading ? null : _submit,

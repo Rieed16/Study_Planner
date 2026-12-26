@@ -10,8 +10,8 @@ Aplikasi mobile berbasis Flutter untuk membantu mahasiswa menyatukan catatan kul
 - **Dashboard**
   - Ringkasan tanggal hari ini, jumlah catatan, jadwal kuliah hari ini, dan daftar tugas yang mendekati tenggat.
 - **Catatan Kuliah**
-  - Daftar catatan dengan filter per mata kuliah (`ChoiceChip`), penanda catatan penting, tambah/ubah/hapus catatan, dan halaman detail catatan.
-  - Sinkronisasi cloud per pengguna melalui Cloud Firestore (`users/{uid}/notes`) dengan Security Rules.
+  - Daftar catatan realtime per pengguna menggunakan **Cloud Firestore (`StreamBuilder`)** pada `users/{uid}/notes`, lengkap dengan fallback offline SQLite.
+  - Filter per mata kuliah (`ChoiceChip`), penanda catatan penting, tambah/ubah/hapus catatan, dan halaman detail catatan.
 - **Jadwal Kuliah**
   - Pengelompokan jadwal per hari (diurutkan dari jam paling pagi), penanda hari ini, serta tambah dan hapus jadwal.
 - **Daftar Tugas & Kalender Tenggat**
@@ -19,26 +19,34 @@ Aplikasi mobile berbasis Flutter untuk membantu mahasiswa menyatukan catatan kul
   - Filter tugas **Aktif / Selesai** dan countdown tenggat waktu.
   - Mengambil tugas dari REST API (`GET /todos`) dan menyimpan ke penyimpanan lokal (offline-first).
   - Menambah tugas baru (`POST /todos` + simpan lokal), menandai selesai/urungkan via `SnackBar`, serta menampilkan banner **Mode Offline** saat tidak terhubung ke server.
-- **Belajar (Flashcard)**
-  - Progres hafalan keseluruhan dan daftar koleksi yang perlu dilanjutkan.
-  - Kelola koleksi dan kartu flashcard (tambah, ubah, hapus, pilihan warna).
-  - Sesi belajar interaktif dengan kartu bolak-balik (`FlipCard`), navigasi geser (`SwipeDeck`), acak kartu, dan ringkasan hasil sesi.
+- **Belajar (Flashcard & Pomodoro)**
+  - Progres hafalan keseluruhan, daftar koleksi flashcard (tambah, ubah, hapus, pilihan warna), sesi belajar bolak-balik (`FlipCard`), navigasi geser (`SwipeDeck`), acak kartu, dan ringkasan hasil.
+  - Timer **Pomodoro** (Fokus, Istirahat Pendek, Istirahat Panjang) dengan pengaturan durasi dan statistik sesi harian.
 - **Drawer & Pengaturan**
   - `AppDrawer` menampilkan profil pengguna, navigasi cepat, pemilih tema instan, toggle **Mode Gelap**, tautan ke halaman **Pengaturan**, dan tombol **Keluar** dengan dialog konfirmasi.
   - **4 Preset Tema Visual** (masing-masing mendukung Light Mode & Dark Mode):
-    - **Cozy Study** *(default)* — hangat & tenang.
+    - **Pastel Soft** *(default)* — ceria & lembut (selaras dengan splash screen).
+    - **Cozy Study** — hangat & tenang.
     - **Forest Calm** — sejuk hijau daun.
     - **Ocean Mist** — fokus & jernih.
-    - **Pastel Soft** — ceria & lembut.
   - Penyimpanan preferensi tema, mode gelap, mata kuliah terakhir, dan email terakhir menggunakan `SharedPreferencesAsync`.
   - Opsi **Reset Cache Lokal** untuk menghapus cache dan mengembalikan data serta preferensi awal.
 - **Notifikasi (Firebase Cloud Messaging)**
-  - Permintaan izin notifikasi, penyimpanan FCM device token ke profil pengguna (`users/{uid}`), dan penampilan pesan *foreground* melalui `SnackBar`.
+  - Permintaan izin notifikasi, penyimpanan FCM device token ke profil pengguna (`users/{uid}`), penanganan pesan *foreground* melalui `SnackBar`, serta handler *background/terminated* (`FirebaseMessaging.onBackgroundMessage`).
+
+## Anggota Kelompok & Pembagian Tugas
+*(Silakan lengkapi sesuai anggota kelompok Anda)*
+
+| Nama | NIM | Pembagian Tugas |
+|---|---|---|
+| `[Nama Anggota 1]` | `[NIM]` | `[Tugas]` |
+| `[Nama Anggota 2]` | `[NIM]` | `[Tugas]` |
+| `[Nama Anggota 3]` | `[NIM]` | `[Tugas]` |
 
 ## Endpoint REST API
-Base URL: `https://jsonplaceholder.typicode.com`
-- `GET /todos?_limit=12` — Mengambil daftar tugas.
-- `POST /todos` — Mengirim tugas baru.
+Base URL: `https://6b2e6b75e8db50601fe2157d.mockapi.io`
+- `GET /study_planner` — Mengambil daftar tugas kuliah.
+- `POST /study_planner` — Mengirim tugas baru.
 
 ## Struktur Data
 

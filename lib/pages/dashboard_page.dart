@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../state/account_state.dart';
 import '../state/study_state.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_drawer.dart';
@@ -14,6 +15,10 @@ class DashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = StudyPalette.of(context);
     final studyState = context.watch<StudyState>();
+    final displayName =
+        context.select<AccountState, String?>((s) => s.displayName)?.trim();
+    final greetingName =
+        (displayName != null && displayName.isNotEmpty) ? displayName : 'Mahasiswa';
     final todaySchedules = studyState.todaySchedules;
     final approachingTasks = studyState.approachingDeadlineTasks;
     final dateFormatted =
@@ -48,7 +53,9 @@ class DashboardPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Halo, Mahasiswa!',
+                    'Halo, $greetingName!',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: palette.cardText,
                       fontSize: 20,

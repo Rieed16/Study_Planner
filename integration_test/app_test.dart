@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:study_planner/auth_gate.dart';
 import 'package:study_planner/state/account_state.dart';
 import 'package:study_planner/state/flashcard_state.dart';
+import 'package:study_planner/state/pomodoro_state.dart';
 import 'package:study_planner/state/study_state.dart';
 import 'package:study_planner/state/theme_state.dart';
 import 'package:study_planner/theme/app_theme.dart';
@@ -44,6 +45,9 @@ void main() {
           ChangeNotifierProvider<FlashcardState>(
             create: (_) => FlashcardState(),
           ),
+          ChangeNotifierProvider<PomodoroState>(
+            create: (_) => PomodoroState(),
+          ),
         ],
         child: Selector<ThemeState, ThemeMode>(
           selector: (_, s) => s.themeMode,
@@ -74,10 +78,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // 2. Masuk ke MainNavigationPage (Dashboard)
-    expect(find.text('Ringkasan Akademik'), findsOneWidget);
+    expect(find.text('Halo, Budi!'), findsOneWidget);
 
-    // 3. Pindah ke tab Tugas dan tambah tugas baru
-    await tester.tap(find.text('Tugas'));
+    // 3. Pindah ke tab Tugas (lewat tooltip karena tab tidak aktif hanya menampilkan ikon)
+    await tester.tap(find.byTooltip('Tugas'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tugas Baru'));
     await tester.pumpAndSettle();
@@ -96,6 +100,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('drawer_settings_tile')));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byType(Switch),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(themeState.isDarkMode, true);

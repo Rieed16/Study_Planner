@@ -42,6 +42,7 @@ void main() {
       expect(ok, true);
       expect(accountState.isLoggedIn, true);
       expect(accountState.email, 'budi@kampus.ac.id');
+      await pumpEventQueue();
       expect(profile.store['uid-123']?['fcmToken'], 'fcm-abc');
     });
 

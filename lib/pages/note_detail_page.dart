@@ -2,20 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/note_model.dart';
+import '../services/note_service.dart';
+import '../state/account_state.dart';
 import '../state/study_state.dart';
 import '../theme/app_colors.dart';
 
 /// Halaman detail catatan yang menerima passing data object NoteModel.
 class NoteDetailPage extends StatefulWidget {
-  const NoteDetailPage({super.key, required this.note});
+  const NoteDetailPage({super.key, required this.note, this.cloudDocId});
 
   final NoteModel note;
+  final String? cloudDocId;
 
   @override
   State<NoteDetailPage> createState() => _NoteDetailPageState();
 }
 
 class _NoteDetailPageState extends State<NoteDetailPage> {
+  final NoteService _noteService = NoteService();
   late NoteModel _currentNote;
 
   @override
@@ -26,13 +30,24 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
 
   Future<void> _toggleImportant() async {
     final updated = _currentNote.copyWith(isImportant: !_currentNote.isImportant);
-    await context.read<StudyState>().updateNote(updated);
-    setState(() => _currentNote = updated);
+    final uid = context.read<AccountState>().uid;
+    if (uid != null && widget.cloudDocId != null) {
+      await _noteService.updateNote(uid, widget.cloudDocId!, updated);
+    } else {
+      await context.read<StudyState>().updateNote(updated);
+    }
+    if (mounted) {
+      setState(() => _currentNote = updated);
+    }
   }
 
   Future<void> _deleteNote() async {
-    if (_currentNote.id == null) return;
-    await context.read<StudyState>().deleteNote(_currentNote.id!);
+    final uid = context.read<AccountState>().uid;
+    if (uid != null && widget.cloudDocId != null) {
+      await _noteService.deleteNote(uid, widget.cloudDocId!);
+    } else if (_currentNote.id != null) {
+      await context.read<StudyState>().deleteNote(_currentNote.id!);
+    }
     if (mounted) {
       Navigator.of(context).pop();
     }
