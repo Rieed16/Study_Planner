@@ -35,13 +35,13 @@ Aplikasi mobile berbasis Flutter untuk membantu mahasiswa menyatukan catatan kul
   - Permintaan izin notifikasi, penyimpanan FCM device token ke profil pengguna (`users/{uid}`), penanganan pesan *foreground* melalui `SnackBar`, serta handler *background/terminated* (`FirebaseMessaging.onBackgroundMessage`).
 
 ## Anggota Kelompok & Pembagian Tugas
-*(Silakan lengkapi sesuai anggota kelompok Anda)*
 
-| Nama | NIM | Pembagian Tugas |
+
+| Nama | NIM | 
 |---|---|---|
-| `[Nama Anggota 1]` | `[NIM]` | `[Tugas]` |
-| `[Nama Anggota 2]` | `[NIM]` | `[Tugas]` |
-| `[Nama Anggota 3]` | `[NIM]` | `[Tugas]` |
+| `[Muhammad Farid Ramadhan]` | `[241011022]` 
+| `[Fadilah Chairunnisa ]` | `[241011091]` 
+| `[syakila zhalzhabila ]` | `[241011100]` 
 
 ## Endpoint REST API
 Base URL: `https://6b2e6b75e8db50601fe2157d.mockapi.io`
