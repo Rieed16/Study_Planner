@@ -38,7 +38,6 @@ Aplikasi mobile berbasis Flutter untuk membantu mahasiswa menyatukan catatan kul
 
 
 | Nama | NIM | 
-|---|---|---|
 | `[Muhammad Farid Ramadhan]` | `[241011022]` 
 | `[Fadilah Chairunnisa ]` | `[241011091]` 
 | `[syakila zhalzhabila ]` | `[241011100]` 
